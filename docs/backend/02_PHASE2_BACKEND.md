@@ -113,3 +113,20 @@ function handleSendMail(b) {
 - `GET /api/payos/webhook` trả `{"ok":true}`.
 - Bản Preview đang được **Vercel Authentication** bảo vệ (truy cập không đăng nhập nhận 302). Muốn payOS (kênh thử) gọi webhook vào bản Preview, cần dùng "Protection Bypass for Automation" hoặc thử trên một domain riêng. Sẽ quyết định khi có kênh payOS thử.
 - Production (`main`) không đổi.
+
+## 8. Thử đơn thật trên kênh payOS đang dùng (29/11/2026)
+
+Công cụ: `node scripts/payos-live-test.mjs create [MÃ]` rồi `... check <orderCode>`. Script **không đăng ký hay đổi webhook**, mail luôn ở chế độ `log`, chỉ chạy với database local, đơn đánh dấu `is_test`.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Tạo link OT01 69.000đ qua backend mới | Đạt, 3 khoá payOS dùng được |
+| Chủ shop chuyển khoản | payOS trả `PAID`, đã nhận 69.000đ, 1 giao dịch |
+| Xử lý trong MySQL local | `paid` / `delivered`, lưu mã giao dịch, tài khoản người chuyển chỉ giữ 4 số cuối |
+| Giao file (chế độ `log`) | 1 link, không gửi email thật |
+| Chạy lại | `duplicate`, không gửi thêm |
+| Sheet "Đơn hàng" | Không có dòng mới |
+
+Giới hạn: webhook thật của payOS **chưa** được thử (vẫn về Apps Script). Dữ liệu đưa vào logic webhook lấy từ `GET /v2/payment-requests/{orderCode}` và được ký bằng checksum key. Email thật và database cloud cũng chưa thử.
+
+Việc cần làm: tạo lại Checksum Key (đã lộ trong chat), cập nhật đồng thời `.env` và Script Properties của Apps Script.
