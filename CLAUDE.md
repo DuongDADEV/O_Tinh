@@ -226,3 +226,22 @@ Chủ shop: {tên chủ shop}. Địa chỉ: {địa chỉ}. Email: {email hỗ 
 **Lưu ý trước khi công bố:** nội dung này là bản tiêu chuẩn, không phải tư vấn pháp lý. Chủ shop cần đọc lại, điền thông tin thật và nên tham khảo luật sư hoặc cơ quan tư vấn về thương mại điện tử trước khi đăng. Trang cũng cần có **Chính sách bảo mật** (cho biết thu thập họ tên, email, SĐT, dùng để làm gì và lưu ở đâu), vì form mua hàng có thu thập thông tin cá nhân.
 
 Khi chủ shop chốt nội dung, cập nhật lại mục này và ghi `updatedAt` mới trong `products.json`.
+
+## 11. Affiliate (Cộng tác viên) — nhánh `affiliate/sheets-mvp`
+
+Tài liệu chi tiết: `docs/affiliate/01–06`, `docs/backend/01, 03`, `docs/deployment/01–03`. Đọc trước khi sửa phần Affiliate.
+
+**Kiến trúc:** website tĩnh + **Vercel Gateway** `api/gw.js` (HMAC, ip_hash, cookie HttpOnly, scrypt, giới hạn tần suất, allowlist) → **Apps Script** (mã nguồn nhiều file `apps-script/src/` → `npm run gas:build` → dán `apps-script/dist/Code.gs`) → **Google Sheets 16 tab** (Repository, đọc/ghi theo tên cột). Tab cũ `Đơn hàng`, `Kho sản phẩm` giữ nguyên.
+
+**Quy tắc khi sửa:**
+- Ưu tiên cao nhất: không làm hỏng luồng bán hiện tại (giá, banner, form mua, payOS, webhook, email giao hàng, `doPost` cũ). `DATA_MODE=legacy` phải luôn chạy y như Production cũ.
+- Không sửa `apps-script/dist/Code.gs` bằng tay; sửa `src/` rồi build. Dịch vụ chỉ dùng `ctx` (repos, crypto, http, mail, clock), không gọi thẳng API Google.
+- Trang `/ctv`, `/admin`: dữ liệu luôn hiển thị bằng `textContent` (`OT.h` trong `static/assets/otgw.js`), không `innerHTML` với dữ liệu, không script nội tuyến (CSP).
+- Thêm chức năng API: thêm route trong `apps-script/src/30_router.js` **và** tên action vào `ACTIONS` của `api/gw.js`.
+- Không ghi khoá, mật khẩu, link giao file vào repo, tài liệu hay chat. Khoá nằm ở Script Properties / Vercel Environment Variables.
+- Không đổi URL webhook payOS, không đổi deployment Apps Script đang chạy, không bật `AFFILIATE_ENABLED` trên Production, không merge `main` khi chưa qua Staging và chưa được chủ shop duyệt. Không gộp/sửa nhánh `phase1/mysql-prisma`.
+- Tỷ lệ hoa hồng mặc định 35% (lẻ) / 40% (combo), cookie 30 ngày, giữ 7 ngày, chi tối thiểu 100.000đ ngày 5 hằng tháng; đơn tự mua vẫn có hoa hồng nhưng tách riêng. Đổi trong Admin → Cấu hình; nếu đổi, cập nhật trang `/dieu-khoan-ctv/` (`scripts/pages-affiliate.mjs`).
+
+**Lệnh:** `npm test` (site + Apps Script giả + Gateway) · `npm run dev:affiliate` (xem thử cục bộ với Apps Script giả, http://localhost:4174).
+
+**Gói Vercel:** đang Hobby (phi thương mại). Bán hàng cần Pro — chủ shop quyết định, không tự nâng cấp.
