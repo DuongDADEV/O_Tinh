@@ -105,3 +105,11 @@ function handleSendMail(b) {
 // Trong doPost, trước dòng kiểm tra webhook:
 //   if (body && body.payload && body.sig) return json(handleSendMail(body));
 ```
+
+## 7. Bản Preview trên Vercel (29/11/2026)
+
+- Nhánh `phase1/mysql-prisma`, commit `b96b802`. Build đạt: `prisma generate` chạy được dù npm của Vercel chặn script cài đặt của Prisma.
+- `GET /api/health` trả `{"ok":true,"db":"not_configured","env":"preview"}`. Function chạy ở `sin1` (Singapore). Chưa có database cloud nên `db` là `not_configured`, đúng dự kiến.
+- `GET /api/payos/webhook` trả `{"ok":true}`.
+- Bản Preview đang được **Vercel Authentication** bảo vệ (truy cập không đăng nhập nhận 302). Muốn payOS (kênh thử) gọi webhook vào bản Preview, cần dùng "Protection Bypass for Automation" hoặc thử trên một domain riêng. Sẽ quyết định khi có kênh payOS thử.
+- Production (`main`) không đổi.
