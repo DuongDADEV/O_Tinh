@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "gas:build": "node apps-script/build.mjs",
+    "test:gas": "npm run gas:build && node --test --test-concurrency=1 tests/gas/backend.test.mjs"
   }
 }
