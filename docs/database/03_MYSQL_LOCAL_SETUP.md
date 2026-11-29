@@ -36,7 +36,7 @@ CREATE DATABASE IF NOT EXISTS otin_sheet_shadow
 Thay `DAT_MAT_KHAU_MANH_O_DAY` bằng một mật khẩu mạnh bạn tự đặt: ít nhất 16 ký tự, có chữ hoa, chữ thường, số. **Không dùng ký tự `@ : / ? # %`**, vì các ký tự này phải mã hoá khi đưa vào chuỗi kết nối, dễ gây lỗi.
 
 ```sql
-CREATE USER 'otin_app'@'localhost' IDENTIFIED BY 'DAT_MAT_KHAU_MANH_O_DAY';
+CREATE USER 'otin_app'@'127.0.0.1' IDENTIFIED BY 'DAT_MAT_KHAU_MANH_O_DAY';
 ```
 
 ## Bước 4 · Cấp quyền vừa đủ
@@ -45,13 +45,13 @@ User `otin_app` chỉ có quyền trên đúng 2 database của OTiN Sheet, khô
 
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES
-  ON otin_sheet.* TO 'otin_app'@'localhost';
+  ON otin_sheet.* TO 'otin_app'@'127.0.0.1';
 
-GRANT ALL PRIVILEGES ON otin_sheet_shadow.* TO 'otin_app'@'localhost';
+GRANT ALL PRIVILEGES ON otin_sheet_shadow.* TO 'otin_app'@'127.0.0.1';
 
 FLUSH PRIVILEGES;
 
-SHOW GRANTS FOR 'otin_app'@'localhost';
+SHOW GRANTS FOR 'otin_app'@'127.0.0.1';
 ```
 
 Ghi chú:
@@ -124,3 +124,18 @@ Seed cần biến `SEED_PRODUCTS_CSV` trỏ tới file CSV "Kho sản phẩm" n�
 | `connect ECONNREFUSED 127.0.0.1:3306` | Dịch vụ MySQL80 đang tắt. Mở Services của Windows, khởi động `MySQL80`. |
 | `Unknown database 'otin_sheet'` | Chưa chạy bước 2 |
 | `DATABASE_URL chưa được đặt` | Chưa tạo `.env` hoặc sai tên biến |
+
+## Ghi chú sau kiểm tra bàn giao (29/11/2026)
+
+- Máy này tạo user ở host `127.0.0.1`. Tài liệu đã đổi theo. `DATABASE_URL` cũng dùng `127.0.0.1` để khớp.
+- Lúc kiểm tra, `otin_app` đang có `ALL PRIVILEGES … WITH GRANT OPTION`, rộng hơn thiết kế. Sửa bằng tài khoản root:
+
+```sql
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'otin_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES
+  ON otin_sheet.* TO 'otin_app'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON otin_sheet_shadow.* TO 'otin_app'@'127.0.0.1';
+SHOW GRANTS FOR 'otin_app'@'127.0.0.1';
+```
+
+- `.gitattributes` ép `prisma/migrations/**` dùng xuống dòng LF, để checksum migration không đổi khi clone repo trên Windows.

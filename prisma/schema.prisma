@@ -204,6 +204,8 @@ model Order {
   source                 OrderSource     @default(web)
   deliveredAt            DateTime?       @map("delivered_at") @db.DateTime(3)
   deliveryAttempts       Int             @default(0) @map("delivery_attempts")
+  /// Khoá ngắn khi đang gửi mail, để 2 webhook đến gần nhau không gửi 2 lần
+  deliveryLockedAt       DateTime?       @map("delivery_locked_at") @db.DateTime(3)
   lastError              String?         @map("last_error") @db.VarChar(500)
   paidAt                 DateTime?       @map("paid_at") @db.DateTime(3)
   paidAtEstimated        Boolean         @default(false) @map("paid_at_estimated")

@@ -1,0 +1,3 @@
+# Migration Prisma luôn giữ xuống dòng LF để checksum không đổi khi clone trên Windows
+prisma/migrations/** text eol=lf
+*.sql text eol=lf
