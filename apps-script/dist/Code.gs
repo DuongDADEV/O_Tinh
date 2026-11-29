@@ -1,5 +1,5 @@
 // ===== FILE SINH TỰ ĐỘNG bởi apps-script/build.mjs — KHÔNG SỬA TRỰC TIẾP. Sửa apps-script/src/ rồi chạy npm run gas:build =====
-// Sinh lúc 2026-11-29T14:34:33.620Z từ 19 file nguồn
+// Sinh lúc 2026-11-29T14:37:59.557Z từ 19 file nguồn
 var CATALOG_META_BUILD = {"products":[{"code":"OT01","slug":"weekly-planner","name":"Weekly Planner","kind":"single","price":69000,"original_price":99000},{"code":"OT02","slug":"viec-cua-team","name":"Việc của team","kind":"single","price":79000,"original_price":119000},{"code":"OT03","slug":"thu-chi-quan-ca-phe","name":"Thu chi & Lãi lỗ quán cà phê","kind":"single","price":75000,"original_price":109000},{"code":"OT04","slug":"so-chi-tieu-ca-nhan","name":"Sổ chi tiêu cá nhân","kind":"single","price":59000,"original_price":99000}],"bundles":[{"code":"CB01","slug":"bo-quan-ly-viec","name":"Bộ quản lý việc","kind":"combo","price":129000,"original_price":218000,"items":["OT01","OT02"]},{"code":"CB02","slug":"bo-ke-hoach-chi-tieu-ca-nhan","name":"Bộ kế hoạch & chi tiêu cá nhân","kind":"combo","price":109000,"original_price":128000,"items":["OT01","OT04"]}]};
 
 // ===== 00_config.js =====
@@ -2604,11 +2604,24 @@ function onOpen() {
     .addItem('Kiểm tra cấu hình', 'checkConfig')
     .addItem('Kiểm tra giá khớp website', 'checkCatalog')
     .addSeparator()
+    .addItem('Đối soát đơn chờ thanh toán ngay', 'menuReconcileNow')
+    .addItem('Duyệt hoa hồng đến hạn ngay', 'menuApproveDueNow')
+    .addSeparator()
     .addItem('Đăng ký webhook với payOS', 'registerWebhook')
     .addSeparator()
     .addItem('Cài Staging (chỉ dùng trên bản sao)', 'setupStaging')
     .addToUi();
 }
+
+/** Chạy ngay các job định kỳ (cùng logic với trình kích hoạt, chỉ sớm hơn lịch). */
+function menuRunJob_(label, fn) {
+  var out = fn();
+  var msg = out === null ? label + ': bỏ qua (chưa có 16 tab, chạy setupSchema trước).' : label + ': ' + JSON.stringify(out);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (_) { console.log(msg); }
+  return out;
+}
+function menuReconcileNow() { return menuRunJob_('Đối soát đơn chờ', reconcilePendingOrders); }
+function menuApproveDueNow() { return menuRunJob_('Duyệt hoa hồng đến hạn', approveDueCommissions); }
 
 /** Gửi lại email: hỗ trợ cả tab "Đơn hàng" cũ và tab orders mới. */
 function resendSelected() {

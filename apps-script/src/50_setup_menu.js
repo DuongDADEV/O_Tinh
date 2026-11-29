@@ -220,11 +220,24 @@ function onOpen() {
     .addItem('Kiểm tra cấu hình', 'checkConfig')
     .addItem('Kiểm tra giá khớp website', 'checkCatalog')
     .addSeparator()
+    .addItem('Đối soát đơn chờ thanh toán ngay', 'menuReconcileNow')
+    .addItem('Duyệt hoa hồng đến hạn ngay', 'menuApproveDueNow')
+    .addSeparator()
     .addItem('Đăng ký webhook với payOS', 'registerWebhook')
     .addSeparator()
     .addItem('Cài Staging (chỉ dùng trên bản sao)', 'setupStaging')
     .addToUi();
 }
+
+/** Chạy ngay các job định kỳ (cùng logic với trình kích hoạt, chỉ sớm hơn lịch). */
+function menuRunJob_(label, fn) {
+  var out = fn();
+  var msg = out === null ? label + ': bỏ qua (chưa có 16 tab, chạy setupSchema trước).' : label + ': ' + JSON.stringify(out);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (_) { console.log(msg); }
+  return out;
+}
+function menuReconcileNow() { return menuRunJob_('Đối soát đơn chờ', reconcilePendingOrders); }
+function menuApproveDueNow() { return menuRunJob_('Duyệt hoa hồng đến hạn', approveDueCommissions); }
 
 /** Gửi lại email: hỗ trợ cả tab "Đơn hàng" cũ và tab orders mới. */
 function resendSelected() {

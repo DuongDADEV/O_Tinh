@@ -669,3 +669,17 @@ test('F3 Văn bản dạng số giữ nguyên khi ghi sheet (SĐT 0…, mã đơ
   assert.equal(row.match_phone, true);
   assert.equal(typeof row.order_code, 'string');
 });
+
+test('F4 Menu chạy ngay: duyệt hoa hồng đến hạn và đối soát dùng đúng job, có báo kết quả', () => {
+  const env = v2env();
+  const admin = adminLogin(env);
+  ok(api(env, 'admin.settings.update', { values: { COMMISSION_HOLD_DAYS: '0' } }, { token: admin }));
+  const a = approvedCtv(env, admin);
+  paidReferral(env, admin, a);
+  assert.equal(env.rows('commissions')[0].status, 'pending');
+  env.g.menuApproveDueNow();
+  assert.equal(env.rows('commissions')[0].status, 'approved');
+  assert.match(env.state.alerts.at(-1), /Duyệt hoa hồng đến hạn/);
+  env.g.menuReconcileNow();
+  assert.match(env.state.alerts.at(-1), /Đối soát đơn chờ/);
+});
