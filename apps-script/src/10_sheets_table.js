@@ -35,7 +35,9 @@ function cellOut(type, v) {
   if (type === 'id' || type === 'int' || type === 'money') { var n = Number(v); return isNaN(n) ? '' : Math.round(n); }
   if (type === 'rate') { var r = Number(v); return isNaN(r) ? '' : r; }
   var s = type === 'json' ? JSON.stringify(v).slice(0, 45000) : String(v);
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
+  // Dấu ' giữ nguyên văn bản: chặn công thức (= + - @) và chặn Sheets tự đổi chuỗi dạng số/ngày/TRUE thành số
+  // (đã gặp trên Staging: SĐT 0943… mất số 0 đầu khi appendRow, làm sai nhận diện "tự mua" theo SĐT).
+  return /^[=+\-@0-9.]/.test(s) || /^(true|false)$/i.test(s) ? "'" + s : s;
 }
 
 /** Đọc: đổi giá trị ô về kiểu JS. */

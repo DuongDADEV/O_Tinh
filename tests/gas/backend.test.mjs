@@ -649,3 +649,18 @@ test('F2 registerWebhook bị chặn ngoài Production (không gọi payOS)', ()
   assert.equal(env.g.registerWebhook().reason, 'not_production');
   assert.equal(env.fetches.length, 0);
 });
+
+test('F3 Văn bản dạng số giữ nguyên khi ghi sheet (SĐT 0…, mã đơn); tự mua nhận ra theo SĐT', () => {
+  const env = v2env();
+  const admin = adminLogin(env);
+  const a = approvedCtv(env, admin, { phone: '0943338398' });
+  const prof = env.rows('affiliate_profiles').find((p) => p.id === a.id);
+  assert.equal(prof.phone, '0943338398');
+  assert.equal(typeof prof.phone, 'string');
+  const cid = ok(api(env, 'aff.click', { code: a.code, landing_page: '/' }, { ip_hash: 'ipP' })).click_id;
+  const o = buy(env, { email: 'nguoi-khac@example.test', phone: '+84 943 338 398', click_id: cid, ip: 'ipP' });
+  const row = orderRow(env, o.orderCode);
+  assert.equal(row.attribution_type, 'self_purchase');
+  assert.equal(row.match_phone, true);
+  assert.equal(typeof row.order_code, 'string');
+});

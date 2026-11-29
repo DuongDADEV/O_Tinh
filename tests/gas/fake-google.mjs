@@ -58,7 +58,8 @@ class FakeSheet {
   getLastColumn() { return this.rows.reduce((m, r) => Math.max(m, r.length), 0); }
   getMaxRows() { return this.maxRows; }
   getRange(r, c, nr = 1, nc = 1) { return new FakeRange(this, r, c, nr, nc); }
-  appendRow(arr) { const r = this.getLastRow() + 1; arr.forEach((v, i) => this._set(r, i + 1, v)); return this; }
+  // Giống Sheets thật (đã gặp trên Staging): appendRow tự đổi chuỗi dạng số thành số, mất số 0 đầu — trừ khi có dấu ' phía trước
+  appendRow(arr) { const r = this.getLastRow() + 1; arr.forEach((v, i) => this._set(r, i + 1, typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v)); return this; }
   deleteRow(r) { this.rows.splice(r - 1, 1); }
   setFrozenRows() { return this; }
   protect() {
