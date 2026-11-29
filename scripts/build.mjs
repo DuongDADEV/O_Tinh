@@ -1,6 +1,7 @@
 // Build site tĩnh từ data/products.json → dist/
 // Chạy: npm run build   (Node 18+, không cần thư viện ngoài)
 import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
+import { affiliatePages } from './pages-affiliate.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -127,6 +128,7 @@ const header = `
       <a href="/#combo">Combo</a>
       <a href="/#cach-mua">Cách mua</a>
       <a href="/#faq">Hỏi đáp</a>
+      <a class="nav-cta" href="/ctv/dang-ky/" data-aff-cta>Đăng ký Affiliate</a>
     </nav>
   </div>
   ${theme ? `<div class="lights" aria-hidden="true">${theme.lights}</div>` : ''}
@@ -155,6 +157,14 @@ const footer = `
         <li><a href="/#faq">Câu hỏi thường gặp</a></li>
       </ul>
     </div>
+    <div>
+      <h3>Cộng tác viên</h3>
+      <ul class="plain">
+        <li><a href="/ctv/dang-ky/">Đăng ký Affiliate</a></li>
+        <li><a href="/ctv/dang-nhap/">Đăng nhập CTV</a></li>
+        <li><a href="/dieu-khoan-ctv/">Điều khoản CTV</a></li>
+      </ul>
+    </div>
   </div>
   ${theme ? `<div class="wrap copy muted">${esc(theme.footer)}</div>` : ''}
   <div class="wrap copy muted">© ${YEAR} Ô Tính. Mẫu Google Sheets làm sẵn.</div>
@@ -164,7 +174,7 @@ const zaloFloat = brand.zalo
   ? `<a class="zalo-float" href="https://zalo.me/${esc(brand.zalo)}" target="_blank" rel="noopener" aria-label="Nhắn Zalo hỗ trợ">${icon('chat')}<span>Zalo</span></a>`
   : '';
 
-function layout({ title, desc, path: pathname, body, image, noindex = false, jsonld = '', bodyClass = '', extraScript = '' }) {
+function layout({ title, desc, path: pathname, body, image, noindex = false, jsonld = '', bodyClass = '', extraScript = '', extraHead = '' }) {
   const url = SITE_URL + pathname;
   const ogImage = image ? `${SITE_URL}/${image}` : `${SITE_URL}/${products[0].imageFallback}`;
   return `<!doctype html>
@@ -191,6 +201,8 @@ function layout({ title, desc, path: pathname, body, image, noindex = false, jso
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap">
   <link rel="stylesheet" href="/assets/styles.css">
   ${theme ? `<link rel="stylesheet" href="/assets/campaign-${esc(campaign.theme)}.css">` : ''}
+  ${config.gatewayEndpoint ? `<meta name="ot-gw" content="${esc(config.gatewayEndpoint)}">` : ''}
+  ${extraHead}
   ${jsonld}
 </head>
 <body class="${bodyClass}${theme ? ` campaign campaign-${esc(campaign.theme)}` : ''}">
@@ -510,7 +522,7 @@ function checkoutPage({ code, slug, name, price, note }) {
     body,
     noindex: true,
     bodyClass: 'page-checkout',
-    extraScript: `<script>window.OT_CONFIG=${JSON.stringify({ orderEndpoint: config.orderEndpoint })};</script>`,
+    extraScript: `<script>window.OT_CONFIG=${JSON.stringify({ orderEndpoint: config.orderEndpoint, gatewayEndpoint: config.gatewayEndpoint || null })};</script>`,
   });
 }
 
@@ -677,8 +689,14 @@ function privacyPage() {
       'Danh sách đơn hàng nằm trong một Google Sheet riêng tư, chỉ người được chủ shop cấp quyền mới mở được. Khoá bí mật của cổng thanh toán được lưu tách riêng, không nằm trên trang web công khai.',
       'Ngoài các bên trên, chúng tôi không chia sẻ thông tin của bạn cho bên thứ ba, trừ khi pháp luật hoặc cơ quan nhà nước có thẩm quyền yêu cầu bằng văn bản. Một số bên trên đặt máy chủ ở nước ngoài, nên dữ liệu có thể được xử lý ngoài Việt Nam.',
     ]],
-    ['4. Cookie và theo dõi', ['Hiện tại trang web không dùng cookie quảng cáo và không cài công cụ theo dõi hành vi (như Google Analytics hay pixel quảng cáo). Nếu sau này chúng tôi thêm, trang này sẽ được cập nhật trước khi áp dụng.']],
-    ['5. Thời gian lưu trữ', ['Chúng tôi lưu thông tin đơn hàng trong 24 tháng kể từ ngày mua để hỗ trợ bạn và đối soát. Sau thời hạn này, chúng tôi xoá hoặc ẩn danh thông tin cá nhân, trừ phần pháp luật yêu cầu giữ lại lâu hơn.']],
+    ['4. Cookie và theo dõi', ['Trang web không dùng cookie quảng cáo và không cài công cụ theo dõi hành vi (như Google Analytics hay pixel quảng cáo). Chúng tôi chỉ dùng các cookie cần thiết sau:'], [
+      'Cookie giới thiệu (tối đa 30 ngày): khi bạn mở trang qua link của Cộng tác viên (có ?ref=), trình duyệt lưu một mã ngẫu nhiên để biết đơn đến từ người giới thiệu nào. Cookie này không chứa họ tên, email hay số điện thoại.',
+      'Cookie đăng nhập (tối đa 7 ngày): chỉ dành cho Cộng tác viên và quản trị viên khi đăng nhập, dùng để giữ phiên làm việc.',
+    ], [
+      'Khi ghi nhận lượt bấm link và đơn hàng, hệ thống lưu địa chỉ IP và trình duyệt dưới dạng đã mã hoá một chiều (không khôi phục lại được) để phát hiện đơn bất thường. Bạn có thể xoá cookie trong cài đặt trình duyệt; khi đó đơn mua sẽ không được tính cho người giới thiệu.',
+    ]],
+    ['5. Thời gian lưu trữ', ['Chúng tôi lưu thông tin đơn hàng trong 24 tháng kể từ ngày mua để hỗ trợ bạn và đối soát. Sau thời hạn này, chúng tôi xoá hoặc ẩn danh thông tin cá nhân, trừ phần pháp luật yêu cầu giữ lại lâu hơn. Dữ liệu lượt bấm link giới thiệu được lưu tối đa 12 tháng.']],
+    ['5b. Dữ liệu của Cộng tác viên', ['Nếu bạn đăng ký Cộng tác viên, chúng tôi lưu thêm: họ tên, email, số điện thoại, mật khẩu (chỉ lưu dạng băm, không ai đọc được), thông tin ngân hàng để chi hoa hồng, lịch sử lượt bấm link, đơn được giới thiệu và hoa hồng. Số tài khoản chỉ hiển thị 4 số cuối trên Dashboard. Dữ liệu này được dùng để tính và chi hoa hồng, chống gian lận và thực hiện nghĩa vụ thuế (nếu có), lưu trong suốt thời gian tham gia và 24 tháng sau khi ngừng. Cộng tác viên không xem được thông tin cá nhân của khách mua.']],
     ['6. Quyền của bạn', ['Bạn có quyền:'], [
       'Hỏi chúng tôi đang lưu thông tin gì về bạn.',
       'Yêu cầu sửa thông tin sai.',
@@ -759,11 +777,22 @@ await write('thanh-toan-huy/index.html', cancelPage());
 await write('chinh-sach-hoan-tien/index.html', refundPage());
 await write('chinh-sach-bao-mat/index.html', privacyPage());
 await write('404.html', notFoundPage());
+for (const [rel, html] of Object.entries(affiliatePages({ layout, esc, money, fmtDate, data, brand, siteUrl: SITE_URL }))) await write(rel, html);
+
+// Danh mục giá công khai cho admin.products.syncPrices (KHÔNG chứa link giao file)
+await write('catalog.json', JSON.stringify({
+  updatedAt: data.updatedAt,
+  items: [
+    ...products.filter((p) => p.status !== 'hidden').map((p) => ({ code: p.id, name: p.name, type: 'single', price: p.price, compareAtPrice: p.compareAtPrice ?? null, status: p.status })),
+    ...bundles.map((b) => ({ code: b.id, name: b.name, type: 'combo', price: b.price, compareAtPrice: bundleInfo(b).full, items: b.items, status: 'selling' })),
+  ],
+}, null, 2));
 
 const sitemapUrls = [
   '/',
   '/chinh-sach-hoan-tien/',
   '/chinh-sach-bao-mat/',
+  '/dieu-khoan-ctv/',
   ...sellable.map((p) => `/san-pham/${p.slug}/`),
   ...products.filter((p) => p.status === 'coming-soon').map((p) => `/san-pham/${p.slug}/`),
 ];
@@ -773,7 +802,7 @@ await write(
     .map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`)
     .join('\n')}\n</urlset>\n`
 );
-await write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /ctv/\nDisallow: /admin/\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
 console.log(`Đã build ${sitemapUrls.length} trang sản phẩm/chính, ${sellable.length + bundles.length} trang mua hàng → dist/`);
 if (SITE_URL.includes('example.com')) console.warn('Cảnh báo: đặt SITE_URL hoặc sửa site.config.json trước khi deploy.');

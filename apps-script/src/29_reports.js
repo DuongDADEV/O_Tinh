@@ -32,6 +32,7 @@ var Reports = {
       commission_paid: byStatus(STATUS.COM.PAID), commission_reversed: byStatus(STATUS.COM.REVERSED),
       adjustments_open: adjSum, next_payout_estimate: Math.max(0, approvedOpen + adjSum),
       min_payout: ctx.settingNum('MIN_PAYOUT'), payout_day: ctx.settingNum('PAYOUT_DAY'), hold_days: ctx.settingNum('COMMISSION_HOLD_DAYS'),
+      cookie_days: ctx.settingNum('COOKIE_DAYS'),
     };
     out.links = { home: site + '/?ref=' + p.affiliate_code, products: CATALOG_META.products.concat(CATALOG_META.bundles).map(function (x) {
       return { code: x.code, name: x.name, url: site + (x.kind === 'combo' ? '/mua/' + x.slug + '/' : '/san-pham/' + x.slug + '/') + '?ref=' + p.affiliate_code };

@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "affiliate-dev", "runtimeExecutable": "node", "runtimeArgs": ["scripts/dev-affiliate.mjs"], "port": 4174 }
+  ]
+}

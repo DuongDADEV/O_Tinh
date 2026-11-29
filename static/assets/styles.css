@@ -327,3 +327,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .mascot-wrap, .mascot-small .mascot, .mascot *, .mascot-wrap .santa-hat { animation: none !important; }
   .m-open { opacity: 0 !important; }
 }
+
+/* ---------- nút Affiliate trên menu ---------- */
+.nav nav a.nav-cta { padding: 2px 12px; border: 3px solid var(--ink); border-radius: 999px; background: var(--sun); box-shadow: var(--shadow-sm); }
+.nav nav a.nav-cta:hover { border-bottom-color: var(--ink); transform: translate(-1px, -1px); }

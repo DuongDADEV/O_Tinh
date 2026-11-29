@@ -9,6 +9,9 @@
     "preview": "node scripts/preview.mjs",
     "gas:build": "node apps-script/build.mjs",
     "test:gas": "npm run gas:build && node --test --test-concurrency=1 tests/gas/backend.test.mjs",
-    "test:gateway": "node --test --test-concurrency=1 tests/gateway.test.mjs"
+    "test:gateway": "node --test --test-concurrency=1 tests/gateway.test.mjs",
+    "test:site": "node --test tests/site.test.mjs",
+    "test": "npm run test:site && npm run test:gas && npm run test:gateway",
+    "dev:affiliate": "npm run build && npm run gas:build && node scripts/dev-affiliate.mjs"
   }
 }
