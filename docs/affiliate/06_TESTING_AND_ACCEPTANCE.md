@@ -36,3 +36,29 @@ Tài khoản thử nằm trong `scripts/dev-affiliate.mjs` (chỉ tồn tại tr
 11. [ ] Xuất CSV báo cáo, mở bằng Excel thấy đúng tiếng Việt.
 12. [ ] 3 người cùng bấm mua trong 1 phút → không trùng `order_code`, không mất dòng.
 13. [ ] Kiểm tra trên iPhone + Android: đăng ký, Dashboard, bảng dạng thẻ.
+
+## Kết quả chạy trên Staging (29/11/2026)
+
+Môi trường: bản sao `OTIN_AFFILIATE_STAGING`, Web App Staging riêng (phiên bản 4, commit 8170ddc), Vercel Preview nhánh `affiliate/sheets-mvp`. Production không bị đụng tới.
+
+| Bước | Kết quả |
+|---|---|
+| 1. Website Preview | Đạt |
+| 2. Admin khởi tạo → bắt đổi mật khẩu | Đạt |
+| 3. Bật Affiliate (chỉ Staging) | Đạt |
+| 4. Đăng ký CTV → duyệt → mail "đã được duyệt" (chuyển hướng về hộp thư shop) | Đạt |
+| 5–6. Link `?ref=` → mua (payOS thật) → đối soát 15' → "Đã trả" → mail giao file → "Giới thiệu", hoa hồng 35% "Đang chờ" | Đạt (đơn 69.000đ do quên đặt giá thử) |
+| 7. Tự mua bằng email CTV (2.000đ) → "Tự mua", hoa hồng 700đ | Đạt |
+| 8. Hoàn tiền toàn phần → hoa hồng "Bị thu hồi", doanh thu ròng 0, chặn ghi trùng | Đạt |
+| 9. Duyệt hoa hồng (menu) → xem trước → nháp → duyệt → "Đã chuyển khoản" (bắt buộc mã GD, chặn lặp) → hoa hồng "Đã chi" | Đạt |
+| 10. Đối soát khi không có webhook | Đạt (2 đơn) |
+| 11–13. CSV, đồng thời 3 người, điện thoại thật | Chưa làm |
+
+Lỗi tìm thấy và đã sửa trong lúc nghiệm thu:
+- Sheets tự đổi chuỗi toàn số thành số khi `appendRow` → SĐT mất số 0 đầu, sai nhận diện tự mua theo SĐT (4aff24a).
+- Chi tiết CTV trong Admin trả đủ số tài khoản; nay chỉ 4 số cuối (387b796).
+- `withLock` nhả khoá trước khi Sheets ghi xong; menu dừng ở hộp thoại làm mất lần ghi → thêm `SpreadsheetApp.flush()` (8170ddc).
+
+Quan sát: mỗi thao tác Dashboard mất 2–8 giây (độ trễ Apps Script). Chấp nhận được cho MVP; có thể tối ưu sau (đệm phiên, gộp lần đọc).
+
+Menu **Ô Tính** có thêm "Đối soát đơn chờ thanh toán ngay" và "Duyệt hoa hồng đến hạn ngay" để chạy job sớm hơn lịch.
