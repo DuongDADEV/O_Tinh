@@ -579,6 +579,11 @@ test('E5 Cấu hình có kiểm tra giá trị + audit; sản phẩm không sử
   assert.ok(!JSON.stringify(env.rows('audit_logs')).includes('000111222333'));
   assert.equal(ok(api(env, 'ctv.dashboard', {}, { token: a.token })).profile.bank_account_last4, '2333');
   assert.ok(!JSON.stringify(ok(api(env, 'ctv.dashboard', {}, { token: a.token }))).includes('000111222333'));
+  // QĐ6: chi tiết CTV trong Admin chỉ hiện 4 số cuối; số đầy đủ chỉ ở màn hình Chi trả
+  const detail = ok(api(env, 'admin.affiliates.get', { id: a.id }, { token: admin }));
+  assert.equal(detail.bank_account, '****2333');
+  assert.ok(!JSON.stringify(detail).includes('000111222333'));
+  assert.equal(String(env.rows('affiliate_profiles').find((p) => p.id === a.id).bank_account), '000111222333', 'giữ số 0 đầu');
   assert.ok(!JSON.stringify(ok(api(env, 'admin.products.list', {}, { token: admin }))).includes('FAKE_OT'), 'không lộ link giao file');
 });
 

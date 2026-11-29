@@ -43,7 +43,7 @@ var Admin = {
     ctx.repos.commissions.byAffiliate(p.id).forEach(function (c) { coms[c.order_id] = c; });
     return {
       profile: Admin.affiliateRow(ctx, p, stats),
-      bank_account: p.bank_account, // chỉ admin thấy số đầy đủ
+      bank_account: maskAccount(p.bank_account), // QĐ6: chỉ màn hình Chi trả hiện số đầy đủ để chuyển khoản
       orders: ctx.repos.orders.byAffiliate(p.id).sort(function (a, b) { return b.id - a.id; }).slice(0, 100).map(function (o) {
         var c = coms[o.id];
         return { id: o.id, order_code: o.order_code, product_code: o.product_code, total_amount: o.total_amount, payment_status: o.payment_status,

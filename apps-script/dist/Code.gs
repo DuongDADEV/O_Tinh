@@ -1,5 +1,5 @@
 // ===== FILE SINH TỰ ĐỘNG bởi apps-script/build.mjs — KHÔNG SỬA TRỰC TIẾP. Sửa apps-script/src/ rồi chạy npm run gas:build =====
-// Sinh lúc 2026-11-29T14:06:55.424Z từ 19 file nguồn
+// Sinh lúc 2026-11-29T14:34:33.620Z từ 19 file nguồn
 var CATALOG_META_BUILD = {"products":[{"code":"OT01","slug":"weekly-planner","name":"Weekly Planner","kind":"single","price":69000,"original_price":99000},{"code":"OT02","slug":"viec-cua-team","name":"Việc của team","kind":"single","price":79000,"original_price":119000},{"code":"OT03","slug":"thu-chi-quan-ca-phe","name":"Thu chi & Lãi lỗ quán cà phê","kind":"single","price":75000,"original_price":109000},{"code":"OT04","slug":"so-chi-tieu-ca-nhan","name":"Sổ chi tiêu cá nhân","kind":"single","price":59000,"original_price":99000}],"bundles":[{"code":"CB01","slug":"bo-quan-ly-viec","name":"Bộ quản lý việc","kind":"combo","price":129000,"original_price":218000,"items":["OT01","OT02"]},{"code":"CB02","slug":"bo-ke-hoach-chi-tieu-ca-nhan","name":"Bộ kế hoạch & chi tiêu cá nhân","kind":"combo","price":109000,"original_price":128000,"items":["OT01","OT04"]}]};
 
 // ===== 00_config.js =====
@@ -1612,7 +1612,7 @@ var Admin = {
     ctx.repos.commissions.byAffiliate(p.id).forEach(function (c) { coms[c.order_id] = c; });
     return {
       profile: Admin.affiliateRow(ctx, p, stats),
-      bank_account: p.bank_account, // chỉ admin thấy số đầy đủ
+      bank_account: maskAccount(p.bank_account), // QĐ6: chỉ màn hình Chi trả hiện số đầy đủ để chuyển khoản
       orders: ctx.repos.orders.byAffiliate(p.id).sort(function (a, b) { return b.id - a.id; }).slice(0, 100).map(function (o) {
         var c = coms[o.id];
         return { id: o.id, order_code: o.order_code, product_code: o.product_code, total_amount: o.total_amount, payment_status: o.payment_status,
