@@ -619,3 +619,33 @@ test('E7 Báo cáo tách external/self/none, xuất được; nhật ký chỉ �
   assert.equal(api(env, 'admin.audit.delete', {}, { token: admin }).code, 'NOT_FOUND');
   assert.equal(env.g.installTriggers().length, 6);
 });
+
+test('F1 setupStaging: từ chối khi chưa đặt ENV_NAME/production; staging tự sinh khoá, cài đủ, không gọi payOS', () => {
+  const prod = legacyEnv();
+  assert.equal(prod.g.setupStaging().ok, false);
+  assert.equal(prod.rows ? prod.ss.getSheetByName('orders') : null, null);
+  const env = legacyEnv({ ENV_NAME: 'staging', GATEWAY_SECRET: '', PASSWORD_PEPPER: '', ADMIN_EMAIL: 'admin@otinh.test', ADMIN_INITIAL_PASSWORD: 'Initial-Pass-123' });
+  delete env.props.GATEWAY_SECRET; delete env.props.PASSWORD_PEPPER; delete env.props.MAIL_MODE;
+  const r = env.g.setupStaging();
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.deepEqual(JSON.parse(JSON.stringify(r.generated)), ['GATEWAY_SECRET', 'PASSWORD_PEPPER']);
+  assert.match(env.props.GATEWAY_SECRET, /^[a-f0-9]{64}$/);
+  assert.notEqual(env.props.GATEWAY_SECRET, env.props.PASSWORD_PEPPER);
+  assert.equal(env.props.DATA_MODE, 'v2');
+  assert.equal(env.props.MAIL_MODE, 'log');
+  assert.equal(r.admin, true);
+  assert.equal(r.triggers, 6);
+  assert.ok(env.rows('products').length >= 4);
+  assert.ok(!env.state.alerts.join('\n').includes(env.props.GATEWAY_SECRET), 'không được hiện khoá');
+  assert.equal(env.fetches.filter((f) => /payos/.test(f.url)).length, 0);
+  // Chạy lại: không đổi khoá đã có
+  const keep = env.props.GATEWAY_SECRET;
+  assert.equal(env.g.setupStaging().generated.length, 0);
+  assert.equal(env.props.GATEWAY_SECRET, keep);
+});
+
+test('F2 registerWebhook bị chặn ngoài Production (không gọi payOS)', () => {
+  const env = legacyEnv({ ENV_NAME: 'staging' });
+  assert.equal(env.g.registerWebhook().reason, 'not_production');
+  assert.equal(env.fetches.length, 0);
+});

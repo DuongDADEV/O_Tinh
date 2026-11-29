@@ -1,5 +1,5 @@
 // ===== FILE SINH TỰ ĐỘNG bởi apps-script/build.mjs — KHÔNG SỬA TRỰC TIẾP. Sửa apps-script/src/ rồi chạy npm run gas:build =====
-// Sinh lúc 2026-11-29T06:36:36.815Z từ 19 file nguồn
+// Sinh lúc 2026-11-29T13:09:20.197Z từ 19 file nguồn
 var CATALOG_META_BUILD = {"products":[{"code":"OT01","slug":"weekly-planner","name":"Weekly Planner","kind":"single","price":69000,"original_price":99000},{"code":"OT02","slug":"viec-cua-team","name":"Việc của team","kind":"single","price":79000,"original_price":119000},{"code":"OT03","slug":"thu-chi-quan-ca-phe","name":"Thu chi & Lãi lỗ quán cà phê","kind":"single","price":75000,"original_price":109000},{"code":"OT04","slug":"so-chi-tieu-ca-nhan","name":"Sổ chi tiêu cá nhân","kind":"single","price":59000,"original_price":99000}],"bundles":[{"code":"CB01","slug":"bo-quan-ly-viec","name":"Bộ quản lý việc","kind":"combo","price":129000,"original_price":218000,"items":["OT01","OT02"]},{"code":"CB02","slug":"bo-ke-hoach-chi-tieu-ca-nhan","name":"Bộ kế hoạch & chi tiêu cá nhân","kind":"combo","price":109000,"original_price":128000,"items":["OT01","OT04"]}]};
 
 // ===== 00_config.js =====
@@ -2558,6 +2558,42 @@ function checkCatalog() {
   return diffs;
 }
 
+/**
+ * Cài Staging trong MỘT lần chạy (chỉ khi ENV_NAME khác production):
+ * tự sinh GATEWAY_SECRET / PASSWORD_PEPPER nếu chưa có (không in ra log), đặt DATA_MODE=v2 và MAIL_MODE=log nếu trống,
+ * tạo 16 tab, chép danh mục, tạo admin (khi có ADMIN_EMAIL + ADMIN_INITIAL_PASSWORD), cài job định kỳ.
+ * Không triển khai Web App, không đăng ký webhook payOS.
+ */
+function setupStaging() {
+  var say = function (m) { try { SpreadsheetApp.getUi().alert(m); } catch (_) { console.log(m); } };
+  var env = prop('ENV_NAME');
+  if (!env || env === 'production') {
+    say('Dừng: hãy đặt Script Property ENV_NAME=staging trước. Hàm này không chạy trên Production.');
+    return { ok: false, reason: 'not_staging' };
+  }
+  var sp = PropertiesService.getScriptProperties();
+  var generated = [];
+  ['GATEWAY_SECRET', 'PASSWORD_PEPPER'].forEach(function (k) {
+    if (!prop(k)) { sp.setProperty(k, Crypto.token()); generated.push(k); }
+  });
+  if (!prop('DATA_MODE')) sp.setProperty('DATA_MODE', 'v2');
+  if (!prop('MAIL_MODE')) sp.setProperty('MAIL_MODE', 'log');
+  setupSchema();
+  var cat = migrateCatalog();
+  var admin = prop('ADMIN_EMAIL') && prop('ADMIN_INITIAL_PASSWORD') ? setupAdmin() : null;
+  var triggers = installTriggers();
+  var missing = ['PAYOS_CLIENT_ID', 'PAYOS_API_KEY', 'PAYOS_CHECKSUM_KEY', 'SITE_URL'].filter(function (k) { return !prop(k); });
+  var NL = '\n';
+  say('Staging đã cài (' + env + ').' + NL +
+    (generated.length ? '• Đã tự sinh: ' + generated.join(', ') + ' (xem trong Cài đặt dự án → Thuộc tính tập lệnh).' + NL : '') +
+    '• DATA_MODE=' + prop('DATA_MODE') + ', MAIL_MODE=' + prop('MAIL_MODE') + NL +
+    '• Admin: ' + (admin ? 'đã tạo, đăng nhập rồi đổi mật khẩu' : 'CHƯA tạo (thiếu ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD)') + NL +
+    '• Job định kỳ: ' + triggers.length + NL +
+    (missing.length ? '• CÒN THIẾU: ' + missing.join(', ') + NL : '') +
+    'Bước tiếp: Triển khai → Triển khai mới → Ứng dụng web; chép GATEWAY_SECRET sang Vercel (Preview) bằng tay. KHÔNG bấm "Đăng ký webhook".');
+  return { ok: true, generated: generated, admin: !!admin, triggers: triggers.length, missing: missing, catalog: cat };
+}
+
 // ----- menu -----
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -2567,6 +2603,8 @@ function onOpen() {
     .addItem('Kiểm tra giá khớp website', 'checkCatalog')
     .addSeparator()
     .addItem('Đăng ký webhook với payOS', 'registerWebhook')
+    .addSeparator()
+    .addItem('Cài Staging (chỉ dùng trên bản sao)', 'setupStaging')
     .addToUi();
 }
 
@@ -2589,6 +2627,13 @@ function resendSelected() {
 
 /** Đăng ký webhook (chủ shop chủ động chạy). URL lấy từ bản triển khai hiện tại. */
 function registerWebhook() {
+  var envName = prop('ENV_NAME');
+  if (envName && envName !== 'production') {
+    // Mỗi kênh payOS chỉ có MỘT URL webhook: đăng ký từ Staging sẽ cướp webhook của Production.
+    var w = 'Đang ở môi trường "' + envName + '". Không đăng ký webhook từ đây (sẽ thay webhook Production). Staging dùng job đối soát 15 phút.';
+    try { SpreadsheetApp.getUi().alert(w); } catch (_) { console.log(w); }
+    return { ok: false, reason: 'not_production' };
+  }
   var url = ScriptApp.getService().getUrl();
   if (!url || !/\/exec$/.test(url)) {
     var m = 'Không lấy được URL /exec của bản triển khai (nhận: ' + url + '). Không đăng ký.';
