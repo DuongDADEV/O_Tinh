@@ -154,31 +154,96 @@ function handleWebhook(b) {
 }
 
 // ---------- gửi email ----------
+// Email giao hàng: bản HTML có nút "Tạo bản sao" + bản chữ thuần dự phòng.
+// deliveryUrl trong sheet "Kho sản phẩm" phải là link dạng .../d/<ID>/copy
 function sendDelivery(o) {
   const product = getProduct(o.sku);
   if (!product) throw new Error('Không tìm thấy sản phẩm ' + o.sku);
   const links = product.items.map(function (id) {
     const p = getProduct(id);
     if (!p || !p.deliveryUrl) throw new Error('Thiếu deliveryUrl cho ' + id);
-    return { name: p.name, url: p.deliveryUrl };
+    return { name: p.name, url: toCopyUrl(p.deliveryUrl) };
   });
 
-  const zalo = PropertiesService.getScriptProperties().getProperty('SUPPORT_ZALO');
-  const support = zalo ? 'nhắn Zalo ' + zalo + ' hoặc trả lời email này' : 'trả lời email này';
-  const linkBlock = links.length === 1
-    ? '👉 ' + links[0].url
-    : links.map(function (l) { return '👉 ' + l.name + ': ' + l.url; }).join('\n');
+  const props = PropertiesService.getScriptProperties();
+  const siteUrl = (props.getProperty('SITE_URL') || '').replace(/\/$/, '');
+  const zalo = props.getProperty('SUPPORT_ZALO');
+  const refundUrl = siteUrl ? siteUrl + '/chinh-sach-hoan-tien/' : '';
+  const supportText = zalo ? 'Trả lời email này hoặc nhắn Zalo ' + zalo : 'Trả lời email này';
+  const isCombo = links.length > 1;
 
-  const body =
+  // ----- bản chữ thuần (dự phòng cho ứng dụng mail không hiện HTML) -----
+  const linkText = links.map(function (l) { return (isCombo ? l.name + ':\n' : '') + l.url; }).join('\n\n');
+  const text =
     'Chào ' + o.customer + ',\n\n' +
-    'Cảm ơn bạn đã mua ' + o.name + ' (đơn #' + o.orderCode + ', ' + money(o.amount) + ').\n\n' +
-    'Bấm vào link dưới đây, chọn "Tạo bản sao" là file nằm trong Google Drive của bạn, dùng được ngay:\n' +
-    linkBlock + '\n\n' +
-    'Mẹo: mở tab "Bắt đầu" trong file để xem hướng dẫn 3–4 bước.\n\n' +
-    'Cần hỗ trợ, bạn ' + support + '.\n' +
-    'Ô Tính – Mẫu Google Sheets làm sẵn. Mở ra là dùng.';
+    'Cảm ơn bạn đã chọn Ô Tính. Đơn hàng của bạn đã được xác nhận.\n\n' +
+    '  Sản phẩm: ' + o.name + '\n' +
+    '  Mã đơn:   #' + o.orderCode + '\n' +
+    '  Số tiền:  ' + money(o.amount) + '\n\n' +
+    'Bắt đầu trong 2 bước:\n' +
+    '1. Bấm link bên dưới, chọn "Tạo bản sao". File sẽ nằm trong Google Drive của bạn.\n' +
+    '2. Mở tab "Bắt đầu" trong file và làm theo hướng dẫn 3–4 bước.\n\n' +
+    linkText + '\n\n' +
+    'Lưu ý:\n' +
+    '- Bạn dùng được mãi, không phí tháng. Hãy lưu email này để tạo lại bản sao khi cần.\n' +
+    '- Link dành riêng cho bạn, vui lòng không chia sẻ công khai.\n\n' +
+    'Cần hỗ trợ? ' + supportText + '. Ô Tính phản hồi trong vòng 24 giờ.\n' +
+    (refundUrl ? 'Chính sách hoàn tiền: ' + refundUrl + '\n' : '') +
+    '\nÔ Tính · Mẫu Google Sheets làm sẵn, mở ra là dùng' + (siteUrl ? '\n' + siteUrl : '');
 
-  MailApp.sendEmail({ to: o.email, subject: 'Ô Tính gửi bạn mẫu ' + o.name + ' 🎉', body: body, name: 'Ô Tính' });
+  // ----- bản HTML -----
+  const INK = '#2B2D42', CREAM = '#FFFBF5', YELLOW = '#FFD66B';
+  const buttons = links.map(function (l) {
+    return '<tr><td style="padding:6px 0">' +
+      '<a href="' + l.url + '" style="display:inline-block;background:' + YELLOW + ';color:' + INK + ';font-weight:bold;font-size:16px;' +
+      'text-decoration:none;padding:14px 28px;border-radius:12px;border:2px solid ' + INK + '">' +
+      (isCombo ? 'Tạo bản sao: ' + esc(l.name) : 'Tạo bản sao của tôi') + '</a></td></tr>';
+  }).join('');
+
+  const html =
+    '<div style="background:' + CREAM + ';padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:' + INK + '">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:2px solid ' + INK + ';border-radius:16px">' +
+    '<tr><td style="padding:24px 28px 8px;font-size:22px;font-weight:bold">Ô Tính</td></tr>' +
+    '<tr><td style="padding:0 28px 16px;font-size:15px;line-height:1.6">' +
+      'Chào ' + esc(o.customer) + ',<br>Cảm ơn bạn đã chọn Ô Tính. Đơn hàng của bạn đã được xác nhận.</td></tr>' +
+    '<tr><td style="padding:0 28px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F1EA;border-radius:10px;font-size:14px">' +
+      '<tr><td style="padding:12px 16px;color:#6b6d7c">Sản phẩm</td><td style="padding:12px 16px;text-align:right;font-weight:bold">' + esc(o.name) + '</td></tr>' +
+      '<tr><td style="padding:0 16px 12px;color:#6b6d7c">Mã đơn</td><td style="padding:0 16px 12px;text-align:right">#' + esc(o.orderCode) + '</td></tr>' +
+      '<tr><td style="padding:0 16px 12px;color:#6b6d7c">Số tiền</td><td style="padding:0 16px 12px;text-align:right">' + money(o.amount) + '</td></tr>' +
+    '</table></td></tr>' +
+    '<tr><td style="padding:0 28px 8px;font-size:15px;font-weight:bold">Bắt đầu trong 2 bước</td></tr>' +
+    '<tr><td style="padding:0 28px 12px;font-size:14px;line-height:1.7">' +
+      '1. Bấm nút bên dưới, chọn <b>Tạo bản sao</b>. File sẽ nằm trong Google Drive của bạn.<br>' +
+      '2. Mở tab <b>Bắt đầu</b> trong file và làm theo hướng dẫn 3–4 bước.</td></tr>' +
+    '<tr><td style="padding:4px 28px 20px"><table role="presentation" cellpadding="0" cellspacing="0">' + buttons + '</table></td></tr>' +
+    '<tr><td style="padding:0 28px 16px;font-size:13px;line-height:1.7;color:#4a4c5e">' +
+      '• Bạn dùng được mãi, không phí tháng. Hãy lưu email này để tạo lại bản sao khi cần.<br>' +
+      '• Link dành riêng cho bạn, vui lòng không chia sẻ công khai.</td></tr>' +
+    '<tr><td style="padding:16px 28px 24px;border-top:1px solid #E6E2D8;font-size:13px;line-height:1.7;color:#4a4c5e">' +
+      'Cần hỗ trợ? ' + esc(supportText) + '. Ô Tính phản hồi trong vòng 24 giờ.<br>' +
+      (refundUrl ? '<a href="' + refundUrl + '" style="color:' + INK + '">Chính sách hoàn tiền</a><br>' : '') +
+      '<span style="color:#8a8c99">Ô Tính · Mẫu Google Sheets làm sẵn, mở ra là dùng' +
+      (siteUrl ? ' · <a href="' + siteUrl + '" style="color:#8a8c99">' + siteUrl.replace(/^https?:\/\//, '') + '</a>' : '') + '</span></td></tr>' +
+    '</table></div>';
+
+  MailApp.sendEmail({
+    to: o.email,
+    subject: 'Mẫu "' + o.name + '" của bạn đã sẵn sàng · Đơn #' + o.orderCode,
+    body: text,
+    htmlBody: html,
+    name: 'Ô Tính',
+  });
+}
+
+// Đảm bảo link giao hàng luôn là dạng /copy (khách thấy ngay hộp thoại "Tạo bản sao", không mở file gốc)
+function toCopyUrl(url) {
+  const m = String(url).match(/\/d\/([A-Za-z0-9_-]+)/);
+  if (!m) return url;
+  return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/copy';
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // ---------- menu trong Google Sheet ----------
@@ -236,10 +301,10 @@ function registerWebhook() {
 /**
  * Đăng ký webhook ngay từ trình soạn thảo (không cần menu trong sheet).
  * Chọn hàm này trong ô thả xuống → Chạy → xem kết quả trong "Nhật ký thực thi".
- * Địa chỉ web app (/exec) bên dưới là địa chỉ công khai của bạn; sửa nếu bạn tạo triển khai mới.
+ * Tự lấy địa chỉ web app (/exec) của bản triển khai hiện tại, không cần sửa tay khi đổi tài khoản.
  */
 function registerWebhookNow() {
-  const url = 'https://script.google.com/macros/s/AKfycbz2tCJoetAfrsr_xp0lFVKXKjHJxGBxJe8-ZGIgunIQXLi7HKzZ0XCW9X_u1bMVlXeQ/exec';
+  const url = ScriptApp.getService().getUrl(); // địa chỉ /exec của bản triển khai hiện tại
   const res = UrlFetchApp.fetch(PAYOS_HOST + '/confirm-webhook', {
     method: 'post',
     contentType: 'application/json',
