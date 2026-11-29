@@ -35,7 +35,11 @@ function need(key) {
 function withLock(fn, waitMs) {
   var lock = LockService.getScriptLock();
   lock.waitLock(waitMs || 20000);
-  try { return fn(); } finally { lock.releaseLock(); }
+  try { return fn(); } finally {
+    // Đẩy mọi thay đổi xuống sheet TRƯỚC khi nhả khoá, để yêu cầu kế tiếp không đọc phải dữ liệu cũ
+    // (Sheets gom lần ghi tới cuối execution; đã gặp trên Staging khi execution dừng ở hộp thông báo).
+    try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  }
 }
 
 /** Gửi mail theo MAIL_MODE: live | log | redirect. Kiểm tra hạn mức trước khi gửi. */

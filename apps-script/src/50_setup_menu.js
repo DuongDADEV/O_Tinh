@@ -183,7 +183,7 @@ function checkCatalog() {
  * Không triển khai Web App, không đăng ký webhook payOS.
  */
 function setupStaging() {
-  var say = function (m) { try { SpreadsheetApp.getUi().alert(m); } catch (_) { console.log(m); } };
+  var say = function (m) { SpreadsheetApp.flush(); try { SpreadsheetApp.getUi().alert(m); } catch (_) { console.log(m); } };
   var env = prop('ENV_NAME');
   if (!env || env === 'production') {
     say('Dừng: hãy đặt Script Property ENV_NAME=staging trước. Hàm này không chạy trên Production.');
@@ -232,6 +232,7 @@ function onOpen() {
 /** Chạy ngay các job định kỳ (cùng logic với trình kích hoạt, chỉ sớm hơn lịch). */
 function menuRunJob_(label, fn) {
   var out = fn();
+  SpreadsheetApp.flush(); // lưu xong rồi mới hiện thông báo (hộp thoại chặn execution tới khi bấm OK)
   var msg = out === null ? label + ': bỏ qua (chưa có 16 tab, chạy setupSchema trước).' : label + ': ' + JSON.stringify(out);
   try { SpreadsheetApp.getUi().alert(msg); } catch (_) { console.log(msg); }
   return out;

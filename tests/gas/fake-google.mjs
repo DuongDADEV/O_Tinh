@@ -86,12 +86,13 @@ export function createGas({ props = {}, mailQuota = 100, fetchHandler } = {}) {
   const cache = new Map();
   const mails = [];
   const fetches = [];
-  const state = { mailQuota, fetchHandler: fetchHandler || (() => ({ status: 404, body: {} })), alerts: [], uiAnswer: 'YES' };
+  const state = { mailQuota, fetchHandler: fetchHandler || (() => ({ status: 404, body: {} })), alerts: [], uiAnswer: 'YES', lockLog: [] };
 
   const sandbox = {
     console: { log() {}, error() {}, warn() {} },
     SpreadsheetApp: {
       getActive: () => ss,
+      flush: () => { state.lockLog.push('flush'); },
       openById: () => (state.archive = state.archive || new FakeSpreadsheet()),
       getActiveSheet: () => state.activeSheet,
       getUi: () => ({
@@ -115,7 +116,7 @@ export function createGas({ props = {}, mailQuota = 100, fetchHandler } = {}) {
         remove: (k) => { cache.delete(k); },
       }),
     },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    LockService: { getScriptLock: () => ({ waitLock() { state.lockLog.push('lock'); }, releaseLock() { state.lockLog.push('release'); } }) },
     Utilities: {
       Charset: { UTF_8: 'utf8' },
       DigestAlgorithm: { SHA_256: 'sha256' },

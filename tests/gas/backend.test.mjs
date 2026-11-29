@@ -683,3 +683,16 @@ test('F4 Menu chạy ngay: duyệt hoa hồng đến hạn và đối soát dùn
   env.g.menuReconcileNow();
   assert.match(env.state.alerts.at(-1), /Đối soát đơn chờ/);
 });
+
+test('F5 withLock đẩy dữ liệu xuống sheet (flush) TRƯỚC khi nhả khoá; menu flush trước khi hiện hộp thoại', () => {
+  const env = v2env();
+  env.state.lockLog.length = 0;
+  buy(env);
+  const log = env.state.lockLog.join(',');
+  assert.ok(log.length > 0);
+  // mọi lần nhả khoá đều ngay sau một lần flush
+  env.state.lockLog.forEach((x, i) => { if (x === 'release') assert.equal(env.state.lockLog[i - 1], 'flush', log); });
+  env.state.lockLog.length = 0;
+  env.g.menuApproveDueNow();
+  assert.equal(env.state.lockLog.at(-1), 'flush', 'flush trước alert');
+});
