@@ -53,7 +53,8 @@ Môi trường: bản sao `OTIN_AFFILIATE_STAGING`, Web App Staging riêng (phi�
 | 9. Duyệt hoa hồng (menu) → xem trước → nháp → duyệt → "Đã chuyển khoản" (bắt buộc mã GD, chặn lặp) → hoa hồng "Đã chi" | Đạt |
 | 10. Đối soát khi không có webhook | Đạt (2 đơn) |
 | 12. 3 người mua trong ~5 giây (30/11, 2 người qua link `?ref=`, 1 người không) | Đạt: 3 dòng, `order_code` khác nhau, SĐT giữ số 0, đúng `external_referral`/`none` |
-| 11, 13. CSV, điện thoại thật | Chưa làm |
+| 11. Xuất CSV báo cáo, mở bằng Excel (30/11) | Đạt: tiếng Việt đúng, số liệu khớp (doanh thu ròng 2.000đ, hoa hồng 700đ, đơn hoàn và đơn chưa trả không tính) |
+| 13. Giao diện điện thoại (giả lập 375px và 320px trong trình duyệt, 30/11) | Đạt: Admin 10 mục không tràn ngang, bảng thành thẻ; form đăng ký CTV chữ 16px; Dashboard CTV (bản cục bộ, dữ liệu giả) thẻ đúng, mã đơn che. Sửa: nút CTA trên menu đưa lên hàng logo, thanh đầu trang từ 149px còn 110px. **Vẫn nên mở thử trên iPhone/Android thật trước khi mở bán.** |
 
 Lỗi tìm thấy và đã sửa trong lúc nghiệm thu:
 - Sheets tự đổi chuỗi toàn số thành số khi `appendRow` → SĐT mất số 0 đầu, sai nhận diện tự mua theo SĐT (4aff24a).
