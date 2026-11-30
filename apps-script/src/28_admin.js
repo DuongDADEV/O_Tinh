@@ -162,7 +162,11 @@ var Admin = {
   syncPrices: function (ctx, apply) {
     var site = need('SITE_URL').replace(/\/$/, '');
     var r = ctx.http.json(site + '/catalog.json', { method: 'get' });
-    if (r.status !== 200 || !r.json.items) throw userError('Không đọc được ' + site + '/catalog.json');
+    if (r.status !== 200 || !r.json.items) {
+      // Bản Preview của Vercel có Deployment Protection: trả trang đăng nhập (HTML) thay vì JSON.
+      throw userError('Không đọc được ' + site + '/catalog.json (HTTP ' + r.status + ', không phải JSON). ' +
+        'Nếu đây là bản Preview có bảo vệ đăng nhập của Vercel, chủ file sửa trực tiếp cột price trong tab products.');
+    }
     var diffs = Catalog.diffWithSite(ctx, r.json);
     if (!apply) return { diffs: diffs, site_built_at: r.json.built_at };
     var changed = [];

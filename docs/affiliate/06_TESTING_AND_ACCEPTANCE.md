@@ -52,12 +52,14 @@ Môi trường: bản sao `OTIN_AFFILIATE_STAGING`, Web App Staging riêng (phi�
 | 8. Hoàn tiền toàn phần → hoa hồng "Bị thu hồi", doanh thu ròng 0, chặn ghi trùng | Đạt |
 | 9. Duyệt hoa hồng (menu) → xem trước → nháp → duyệt → "Đã chuyển khoản" (bắt buộc mã GD, chặn lặp) → hoa hồng "Đã chi" | Đạt |
 | 10. Đối soát khi không có webhook | Đạt (2 đơn) |
-| 11–13. CSV, đồng thời 3 người, điện thoại thật | Chưa làm |
+| 12. 3 người mua trong ~5 giây (30/11, 2 người qua link `?ref=`, 1 người không) | Đạt: 3 dòng, `order_code` khác nhau, SĐT giữ số 0, đúng `external_referral`/`none` |
+| 11, 13. CSV, điện thoại thật | Chưa làm |
 
 Lỗi tìm thấy và đã sửa trong lúc nghiệm thu:
 - Sheets tự đổi chuỗi toàn số thành số khi `appendRow` → SĐT mất số 0 đầu, sai nhận diện tự mua theo SĐT (4aff24a).
 - Chi tiết CTV trong Admin trả đủ số tài khoản; nay chỉ 4 số cuối (387b796).
 - `withLock` nhả khoá trước khi Sheets ghi xong; menu dừng ở hộp thoại làm mất lần ghi → thêm `SpreadsheetApp.flush()` (8170ddc).
+- "Đồng bộ giá từ website" lỗi trên Staging vì Preview của Vercel có bảo vệ đăng nhập; thông báo lỗi nay nói rõ nguyên nhân và cách sửa giá tay (chỉ ảnh hưởng Staging).
 
 Quan sát: mỗi thao tác Dashboard mất 2–8 giây (độ trễ Apps Script). Chấp nhận được cho MVP; có thể tối ưu sau (đệm phiên, gộp lần đọc).
 

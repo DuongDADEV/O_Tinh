@@ -1,5 +1,5 @@
 // ===== FILE SINH TỰ ĐỘNG bởi apps-script/build.mjs — KHÔNG SỬA TRỰC TIẾP. Sửa apps-script/src/ rồi chạy npm run gas:build =====
-// Sinh lúc 2026-11-29T14:42:19.673Z từ 19 file nguồn
+// Sinh lúc 2026-11-30T15:26:04.181Z từ 19 file nguồn
 var CATALOG_META_BUILD = {"products":[{"code":"OT01","slug":"weekly-planner","name":"Weekly Planner","kind":"single","price":69000,"original_price":99000},{"code":"OT02","slug":"viec-cua-team","name":"Việc của team","kind":"single","price":79000,"original_price":119000},{"code":"OT03","slug":"thu-chi-quan-ca-phe","name":"Thu chi & Lãi lỗ quán cà phê","kind":"single","price":75000,"original_price":109000},{"code":"OT04","slug":"so-chi-tieu-ca-nhan","name":"Sổ chi tiêu cá nhân","kind":"single","price":59000,"original_price":99000}],"bundles":[{"code":"CB01","slug":"bo-quan-ly-viec","name":"Bộ quản lý việc","kind":"combo","price":129000,"original_price":218000,"items":["OT01","OT02"]},{"code":"CB02","slug":"bo-ke-hoach-chi-tieu-ca-nhan","name":"Bộ kế hoạch & chi tiêu cá nhân","kind":"combo","price":109000,"original_price":128000,"items":["OT01","OT04"]}]};
 
 // ===== 00_config.js =====
@@ -1735,7 +1735,11 @@ var Admin = {
   syncPrices: function (ctx, apply) {
     var site = need('SITE_URL').replace(/\/$/, '');
     var r = ctx.http.json(site + '/catalog.json', { method: 'get' });
-    if (r.status !== 200 || !r.json.items) throw userError('Không đọc được ' + site + '/catalog.json');
+    if (r.status !== 200 || !r.json.items) {
+      // Bản Preview của Vercel có Deployment Protection: trả trang đăng nhập (HTML) thay vì JSON.
+      throw userError('Không đọc được ' + site + '/catalog.json (HTTP ' + r.status + ', không phải JSON). ' +
+        'Nếu đây là bản Preview có bảo vệ đăng nhập của Vercel, chủ file sửa trực tiếp cột price trong tab products.');
+    }
     var diffs = Catalog.diffWithSite(ctx, r.json);
     if (!apply) return { diffs: diffs, site_built_at: r.json.built_at };
     var changed = [];
