@@ -52,7 +52,7 @@ Mục tiêu: chạy toàn bộ Affiliate trên **bản sao** dữ liệu, deploy
 
 Để thử thanh toán thật với số tiền nhỏ, đặt giá tạm trong tab `products` của **bản sao** (chỉ Staging) bằng tay, hoặc tạo nhánh phụ đổi `data/products.json` rồi dùng "Đồng bộ giá từ website". Không đổi giá trên `main`.
 
-> Bản Preview của Vercel có **Deployment Protection** (trả 302 sang trang đăng nhập Vercel), nên Apps Script Staging không đọc được `catalog.json` và nút "Đồng bộ giá từ website" báo lỗi. Trên Staging, đặt và **trả giá về** bằng cách sửa trực tiếp cột `price` trong tab `products` (tab bị khoá, chỉ tài khoản chủ file sửa được; giá mới có hiệu lực sau tối đa 10 phút do bộ đệm). Sửa tab cũ `Kho sản phẩm` **không** đổi giá thu tiền khi `DATA_MODE=v2`.
+> Bản Preview của Vercel có **Deployment Protection** (trả 302 sang trang đăng nhập Vercel), nên Apps Script Staging không đọc được `catalog.json` và nút "Đồng bộ giá từ website" báo lỗi. Trên Staging, đặt và **trả giá về** bằng cách sửa trực tiếp cột `price` trong tab `products` (tab bị khoá, chỉ tài khoản chủ file sửa được; giá mới có hiệu lực sau tối đa 10 phút do bộ đệm; muốn áp dụng ngay thì vào Admin → Sản phẩm → **Sửa** mẫu đó → **Lưu** không đổi gì để xoá bộ đệm). Sửa tab cũ `Kho sản phẩm` **không** đổi giá thu tiền khi `DATA_MODE=v2`.
 
 ## Bước 7 · Nghiệm thu
 
