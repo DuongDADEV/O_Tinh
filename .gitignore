@@ -8,3 +8,8 @@ node_modules/
 !.env.example
 *.csv
 private/
+
+# Cloudflare (wrangler): biến cục bộ và bộ đệm
+.dev.vars
+.dev.vars.*
+.wrangler/

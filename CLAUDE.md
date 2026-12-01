@@ -245,3 +245,5 @@ Tài liệu chi tiết: `docs/affiliate/01–06`, `docs/backend/01, 03`, `docs/d
 **Lệnh:** `npm test` (site + Apps Script giả + Gateway) · `npm run dev:affiliate` (xem thử cục bộ với Apps Script giả, http://localhost:4174).
 
 **Gói Vercel:** đang Hobby (phi thương mại). Bán hàng cần Pro — chủ shop quyết định, không tự nâng cấp.
+
+**Cloudflare (thử nghiệm):** `cf/worker.js` + `wrangler.toml` chạy cùng site và Gateway trên Workers (`docs/deployment/04_CLOUDFLARE.md`). Gói Workers Free (10 ms CPU) không đủ cho scrypt khi đăng nhập; cần Workers Paid. Sửa `api/gw.js` thì chạy cả `npm run test:cf`.

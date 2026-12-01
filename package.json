@@ -11,7 +11,10 @@
     "test:gas": "npm run gas:build && node --test --test-concurrency=1 tests/gas/backend.test.mjs",
     "test:gateway": "node --test --test-concurrency=1 tests/gateway.test.mjs",
     "test:site": "node --test tests/site.test.mjs",
-    "test": "npm run test:site && npm run test:gas && npm run test:gateway",
-    "dev:affiliate": "npm run build && npm run gas:build && node scripts/dev-affiliate.mjs"
+    "test": "npm run test:site && npm run test:gas && npm run test:gateway && npm run test:cf",
+    "dev:affiliate": "npm run build && npm run gas:build && node scripts/dev-affiliate.mjs",
+    "test:cf": "node --test tests/cf-worker.test.mjs",
+    "cf:dev": "npm run build && npx --yes wrangler@4.163.0 dev",
+    "cf:deploy": "npx --yes wrangler@4.163.0 deploy"
   }
 }
