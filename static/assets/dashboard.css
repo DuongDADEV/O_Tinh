@@ -144,8 +144,17 @@
 .toast.bad { background: #FDECEA; color: var(--bad); }
 
 /* ---------- link giới thiệu & cấu hình ---------- */
-.link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.link-row input, .link-row code { flex: 1 1 240px; min-width: 0; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); font: 700 .9rem ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.link-url {
+  display: block; margin: 10px 0 12px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper);
+  font: 700 .9rem ui-monospace, Consolas, monospace; overflow-wrap: anywhere; word-break: break-all;
+}
+.link-main { background: #FFF6D9; }
+.link-main .btn { width: 100%; max-width: 320px; }
+.link-pick-label { display: block; font-weight: 800; margin-top: 4px; }
+.link-pick {
+  display: block; width: 100%; max-width: 480px; min-height: 44px; margin-top: 6px; padding: 8px 12px;
+  border: 3px solid var(--ink); border-radius: 14px; font: 700 1rem "Nunito", sans-serif; color: var(--ink); background: #fff;
+}
 .link-more { margin-top: 12px; }
 .status-card { text-align: center; }
 .settings-form label { display: grid; gap: 4px; }

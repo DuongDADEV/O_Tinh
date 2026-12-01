@@ -74,14 +74,39 @@
     ], rows, 'Chưa có đơn nào. Hãy chia sẻ link giới thiệu của bạn!');
   }
 
+  // Một link chính (đủ để tính mọi đơn trong thời hạn cookie) + ô chọn để lấy link vào thẳng một mẫu.
+  // Danh sách mẫu lấy từ d.links.products nên thêm sản phẩm/combo mới không phải sửa trang này.
   function links(d) {
-    var row = function (label, url) {
-      var b = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: 'Sao chép' });
-      b.addEventListener('click', function () { OT.copyText(url, b); });
-      return h('div', { class: 'link-row' }, h('div', null, h('strong', { text: label }), h('code', { text: url })), b);
+    var days = d.summary.cookie_days;
+    var copyBtn = function (getUrl, label, cls) {
+      var b = h('button', { class: 'btn ' + cls, type: 'button', text: label });
+      b.addEventListener('click', function () { OT.copyText(getUrl(), b); });
+      return b;
     };
+    var main = h('div', { class: 'card link-main' },
+      h('h2', { text: 'Link chính của bạn' }),
+      h('p', { class: 'muted', text: 'Khách bấm link này rồi mua bất kỳ mẫu hay combo nào trong ' + days + ' ngày đều được tính cho bạn.' }),
+      h('code', { class: 'link-url', text: d.links.home }),
+      copyBtn(function () { return d.links.home; }, 'Sao chép link chính', 'btn-primary'));
+
+    var items = d.links.products || [];
+    var single = items.filter(function (p) { return p.url.indexOf('/mua/') === -1; });
+    var combos = items.filter(function (p) { return p.url.indexOf('/mua/') !== -1; });
+    var opt = function (p) { return h('option', { value: p.url, text: p.code + ' · ' + p.name }); };
+    var select = h('select', { id: 'link-pick', class: 'link-pick' },
+      single.length ? h('optgroup', { label: 'Mẫu lẻ' }, single.map(opt)) : null,
+      combos.length ? h('optgroup', { label: 'Combo' }, combos.map(opt)) : null);
+    var out = h('code', { class: 'link-url', text: items.length ? items[0].url : '' });
+    select.addEventListener('change', function () { out.textContent = select.value; });
+    var pick = items.length ? h('div', { class: 'card' },
+      h('h2', { text: 'Link vào thẳng một mẫu (tuỳ chọn)' }),
+      h('p', { class: 'muted', text: 'Dùng khi video hoặc bài viết chỉ nói về một mẫu: khách mở ra là thấy ngay mẫu đó. Cách tính hoa hồng giống link chính.' }),
+      h('label', { class: 'link-pick-label', for: 'link-pick', text: 'Chọn mẫu' }), select,
+      out,
+      copyBtn(function () { return select.value; }, 'Sao chép link mẫu này', 'btn-ghost')) : null;
+
     return h('div', null, head('Link giới thiệu', 'Mã CTV: ' + d.profile.affiliate_code),
-      h('div', { class: 'card' }, row('Trang chủ', d.links.home), d.links.products.map(function (p) { return row(p.code + ' · ' + p.name, p.url); })),
+      main, pick,
       h('div', { class: 'card' }, h('h2', { text: 'Cách chia sẻ hiệu quả' }),
         h('ul', { class: 'ticks' },
           h('li', { text: 'Gắn link vào video TikTok, bài viết hoặc tin nhắn Zalo giới thiệu mẫu bạn đã dùng thử.' }),
