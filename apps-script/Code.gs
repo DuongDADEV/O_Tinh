@@ -38,6 +38,7 @@ function doPost(e) {
     return json({ error: 'Dữ liệu không hợp lệ.' });
   }
   try {
+    if (body && body.payload && body.sig) return json(handleSendMail(body)); // backend mới nhờ gửi mail
     if (body && body.data && body.signature) return json(handleWebhook(body));
     return json(handleCreateOrder(body || {}));
   } catch (err) {
@@ -151,6 +152,35 @@ function handleWebhook(b) {
     lock.releaseLock();
   }
   return { success: true };
+}
+
+// ---------- gửi mail hộ backend mới (Vercel) ----------
+// Chỉ gửi khi gói tin được ký đúng bằng MAIL_SHARED_SECRET và không quá 5 phút tuổi.
+// Gói tin đã gửi được nhớ 10 phút: nhận lại thì trả ok mà không gửi lần hai.
+// Chưa đặt Script Property MAIL_SHARED_SECRET thì tính năng này tắt, luồng cũ không bị ảnh hưởng.
+function handleSendMail(b) {
+  const secret = PropertiesService.getScriptProperties().getProperty('MAIL_SHARED_SECRET');
+  if (!secret) return { ok: false, error: 'Chưa bật gửi mail' };
+  // Phải chỉ rõ UTF-8, nếu không chữ tiếng Việt làm chữ ký lệch
+  const sig = Utilities.computeHmacSha256Signature(String(b.payload), secret, Utilities.Charset.UTF_8)
+    .map(function (x) { return ((x + 256) % 256).toString(16).padStart(2, '0'); }).join('');
+  if (sig !== String(b.sig)) return { ok: false, error: 'Sai chữ ký' };
+
+  const p = JSON.parse(b.payload);
+  if (p.action !== 'sendMail' || !(Math.abs(Date.now() - Number(p.ts)) <= 5 * 60 * 1000)) return { ok: false, error: 'Gói tin hết hạn' };
+  if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(p.to)) || !p.subject || !p.text) return { ok: false, error: 'Thiếu nội dung' };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const cache = CacheService.getScriptCache();
+    if (cache.get(sig)) return { ok: true, id: String(p.orderCode), duplicate: true };
+    MailApp.sendEmail({ to: p.to, subject: p.subject, body: p.text, htmlBody: p.html, name: 'Ô Tính' });
+    cache.put(sig, '1', 600);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, id: String(p.orderCode) };
 }
 
 // ---------- gửi email ----------

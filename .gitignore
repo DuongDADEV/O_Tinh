@@ -1,3 +1,15 @@
-dist/
+/dist/
 node_modules/
 .DS_Store
+
+# Bí mật và dữ liệu khách (không bao giờ commit)
+.env
+.env.*
+!.env.example
+*.csv
+private/
+
+# Cloudflare (wrangler): biến cục bộ và bộ đệm
+.dev.vars
+.dev.vars.*
+.wrangler/

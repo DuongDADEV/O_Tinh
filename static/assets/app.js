@@ -90,6 +90,32 @@
     });
   });
 
+  // 1e) Affiliate: nút menu theo vai trò (cookie ot_role chỉ là gợi ý giao diện; quyền thật kiểm tra ở backend)
+  var gwMeta = document.querySelector('meta[name="ot-gw"]');
+  var GW = gwMeta ? gwMeta.getAttribute('content') : '';
+  var role = (document.cookie.match(/(?:^|;\s*)ot_role=(affiliate|admin)/) || [])[1];
+  var cta = document.querySelector('[data-aff-cta]');
+  if (cta && role === 'affiliate') { cta.textContent = 'Dashboard CTV'; cta.setAttribute('href', '/ctv/'); }
+  else if (cta && role === 'admin') { cta.textContent = 'Quản trị'; cta.setAttribute('href', '/admin/'); }
+
+  // 1f) Link giới thiệu ?ref=MÃ: ghi nhận lượt bấm qua Gateway (cookie HttpOnly do máy chủ đặt), rồi bỏ ?ref khỏi thanh địa chỉ
+  if (GW && window.URLSearchParams && window.fetch) {
+    var url = new URL(window.location.href);
+    var ref = url.searchParams.get('ref');
+    if (ref) {
+      url.searchParams.delete('ref');
+      try { history.replaceState(null, '', url.pathname + url.search + url.hash); } catch (e) {}
+      if (/^[A-Za-z0-9]{4,20}$/.test(ref)) {
+        var pe = document.querySelector('[data-product]'); var pc = url.pathname.indexOf('/san-pham/') === 0 && pe ? pe.getAttribute('data-product') : '';
+        fetch(GW, {
+          method: 'POST', credentials: 'same-origin', keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'aff.click', data: { code: ref, landing_page: url.pathname, product_code: pc } })
+        }).catch(function () {});
+      }
+    }
+  }
+
   // 2) Form mua hàng: gửi mã sản phẩm + thông tin khách tới Apps Script, nhận checkoutUrl rồi chuyển sang payOS.
   // Giá KHÔNG gửi từ trình duyệt: server tự tra theo mã.
   var form = document.getElementById('checkout-form');
@@ -119,13 +145,32 @@
     btn.disabled = true;
     show('Đang tạo đơn, vui lòng chờ...', '');
 
-    // text/plain tránh preflight CORS khi gọi Apps Script Web App
-    fetch(cfg.orderEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    })
-      .then(function (r) { return r.json(); })
+    // Đường cũ: gọi thẳng Apps Script (text/plain tránh preflight CORS)
+    function legacy() {
+      return fetch(cfg.orderEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.json(); });
+    }
+    // Đường mới: qua Gateway (gắn đơn với CTV qua cookie giới thiệu). Chỉ quay về đường cũ khi
+    // Gateway CHƯA sẵn sàng (không tồn tại / chưa cấu hình) — lúc đó chắc chắn chưa có đơn nào được tạo.
+    function viaGateway() {
+      return fetch(cfg.gatewayEndpoint, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'order.create', data: payload })
+      }).then(function (r) {
+        if (r.status === 404 || r.status === 405) return legacy();
+        return r.json().then(function (j) {
+          if (j && j.ok) return j.data;
+          if (j && j.code === 'NOT_READY') return legacy();
+          return { error: (j && j.error) || 'Không tạo được đơn.' };
+        }, function () { return r.status >= 500 ? { error: 'Máy chủ đang bận.' } : legacy(); });
+      }, function () { return legacy(); });
+    }
+
+    (cfg.gatewayEndpoint ? viaGateway() : legacy())
       .then(function (json) {
         if (!json || !json.checkoutUrl) throw new Error((json && json.error) || 'Không tạo được đơn.');
         window.location.href = json.checkoutUrl;
