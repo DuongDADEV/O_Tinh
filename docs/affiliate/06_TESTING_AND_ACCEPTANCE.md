@@ -11,6 +11,8 @@ npm test            # = test:site + test:gas + test:gateway
 | `tests/site.test.mjs` | 7 | Trang chủ giữ giá/menu/banner, form mua giữ trường, OT_CONFIG còn `orderEndpoint` dự phòng, trang CTV/Admin noindex + không script nội tuyến, Điều khoản CTV + sitemap + robots, `catalog.json` không lộ link giao file, chính sách bảo mật, không lộ khoá. |
 | `tests/gas/backend.test.mjs` | 28 | Apps Script chạy trong sandbox với Google API giả: hồi quy luồng cũ (tạo đơn, chữ ký payOS, webhook, email y hệt, handleSendMail), v2 (attribution, tự mua, tỷ lệ chốt, hoa hồng, giữ 7 ngày, hoàn tiền/clawback, chi trả, rủi ro, quyền, audit, đối soát, cấu hình). |
 | `tests/gateway.test.mjs` | 6 | Gateway thật nối Apps Script giả: Origin, allowlist, mật khẩu không rời Gateway, cookie `__Host-`, ip_hash chỉ từ header Vercel, trọn luồng admin → CTV → click → mua → webhook → hoa hồng. |
+| `tests/cf-worker.test.mjs` | 4 | Bản Cloudflare: header giống `vercel.json`, IP chỉ từ `CF-Connecting-IP`, tệp tĩnh qua ASSETS. |
+| `tests/e2e-actions.test.mjs` | 2 | Gọi **đủ 45/45 action** của Gateway trong một kịch bản (duyệt/từ chối/khoá/mở CTV, tỷ lệ riêng, ngân hàng, mua lẻ + combo, gửi lại mail, hoàn tiền → thu hồi, chi trả trọn vòng, chặn huỷ khoản đã chi, chặn sửa giá, quên → đặt lại mật khẩu thu hồi phiên cũ) và ma trận quyền khách / CTV / admin (kể cả admin chưa đổi mật khẩu). Test tự báo lỗi nếu thêm action mới mà chưa được gọi. |
 
 **Không mô phỏng được**: tranh chấp đồng thời (LockService), hạn mức thật của Apps Script/Gmail, độ trễ thật. Phải thử trên Staging.
 
@@ -61,6 +63,17 @@ Lỗi tìm thấy và đã sửa trong lúc nghiệm thu:
 - Chi tiết CTV trong Admin trả đủ số tài khoản; nay chỉ 4 số cuối (387b796).
 - `withLock` nhả khoá trước khi Sheets ghi xong; menu dừng ở hộp thoại làm mất lần ghi → thêm `SpreadsheetApp.flush()` (8170ddc).
 - "Đồng bộ giá từ website" lỗi trên Staging vì Preview của Vercel có bảo vệ đăng nhập; thông báo lỗi nay nói rõ nguyên nhân và cách sửa giá tay (chỉ ảnh hưởng Staging).
+
+### Kiểm tra lại toàn bộ (01/12/2026, commit sau 1564051)
+
+| Phần | Kết quả |
+|---|---|
+| `npm test` (site 7, Apps Script 33, Gateway 6, Cloudflare 4, E2E 2) | 52/52 đạt |
+| Giao diện cục bộ (`npm run dev:affiliate`): 7 mục CTV, 10 mục Admin | Đều tải được, không lỗi JavaScript, không tràn ngang. Lưu ngân hàng (bỏ khoảng trắng, chỉ hiện 4 số cuối), báo lỗi đổi mật khẩu (ngắn / sai mật khẩu cũ), Duyệt CTV qua hộp xác nhận, Link giới thiệu mới (link chính + ô chọn mẫu) |
+| Preview Vercel (không cần đăng nhập CTV/Admin) | `GET /api/gw` → 405; `/admin/*` có CSP, `X-Frame-Options: DENY`, `noindex`, `no-store`; `catalog.json` không có link giao file; bản `ctv.js` mới đã lên |
+| Quét mã nguồn | Không có `innerHTML`/`eval` trong JS trang; không có link giao file hay khoá trong repo, `dist/`, tài liệu |
+
+Chưa kiểm tra lại trong đợt này (cần tài khoản thật của chủ shop): đăng nhập Admin/CTV trên Staging, thanh toán payOS thật, mail thật vào hộp thư, máy iPhone/Android thật. Các bước này đã đạt ở đợt 29–30/11; từ bản Staging (8170ddc) tới nay, backend chỉ đổi câu thông báo lỗi "Đồng bộ giá"; còn lại là giao diện trang Link giới thiệu và bản Cloudflare.
 
 Quan sát: mỗi thao tác Dashboard mất 2–8 giây (độ trễ Apps Script). Chấp nhận được cho MVP; có thể tối ưu sau (đệm phiên, gộp lần đọc).
 
