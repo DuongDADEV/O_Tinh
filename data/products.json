@@ -202,6 +202,16 @@
       "price": 109000,
       "compareAtPrice": 128000,
       "note": "Kế hoạch tuần và quản lý tiền cho người đi làm, mỗi tuần biết việc cần làm và tiền đã tiêu."
+    },
+    {
+      "id": "CB03",
+      "slug": "bo-thu-chi-quan-va-chi-tieu-ca-nhan",
+      "status": "selling",
+      "name": "Bộ thu chi quán & chi tiêu cá nhân",
+      "items": ["OT03", "OT04"],
+      "price": 115000,
+      "compareAtPrice": 134000,
+      "note": "Tiền quán và tiền nhà tách bạch: quán lãi lỗ rõ ràng, chi tiêu cá nhân không lẫn vào tiền quán."
     }
   ]
 }

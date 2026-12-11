@@ -7,11 +7,13 @@
   var nav = document.getElementById('dash-nav');
   var state = { dash: null };
   var SECTIONS = [
-    ['tong-quan', 'Tổng quan'], ['link', 'Link giới thiệu'], ['click', 'Lượt click'], ['don-hang', 'Đơn hàng'],
-    ['hoa-hong', 'Hoa hồng'], ['chi-tra', 'Chi trả'], ['tai-khoan', 'Tài khoản'],
+    ['tong-quan', 'Tổng quan'], ['link', 'Link giới thiệu'], ['don-hang', 'Đơn hàng'],
+    ['hoa-hong', 'Hoa hồng & chi trả'], ['tai-khoan', 'Tài khoản'],
   ];
+  // Hash cũ vẫn mở được: click -> tổng quan, chi-tra -> hoa hồng & chi trả.
+  var HASH_ALIAS = { click: 'tong-quan', 'chi-tra': 'hoa-hong' };
 
-  function current() { var id = location.hash.slice(1); return SECTIONS.some(function (s) { return s[0] === id; }) ? id : 'tong-quan'; }
+  function current() { var id = location.hash.slice(1); id = HASH_ALIAS[id] || id; return SECTIONS.some(function (s) { return s[0] === id; }) ? id : 'tong-quan'; }
 
   function needLogin(err) {
     if (err && err.code === 'UNAUTHORIZED') { location.href = '/ctv/dang-nhap/?next=/ctv/'; return true; }
@@ -47,14 +49,12 @@
     return h('div', null,
       head('Xin chào, ' + d.profile.full_name, 'Mã CTV: ' + d.profile.affiliate_code + (d.affiliate_enabled ? '' : ' · Chương trình Affiliate đang tạm dừng ghi nhận click mới')),
       h('div', { class: 'stats' },
-        OT.stat('Lượt click', String(s.clicks)),
-        OT.stat('Đơn giới thiệu', String(s.external_orders), OT.money(s.external_revenue) + ' doanh thu', 'ok'),
-        OT.stat('Đơn tự mua', String(s.self_orders), OT.money(s.self_revenue) + ' doanh thu', 'info'),
-        OT.stat('Khách mới giới thiệu', String(s.external_customers), 'không tính đơn tự mua'),
-        OT.stat('Hoa hồng đang chờ', OT.money(s.commission_pending), 'giữ ' + s.hold_days + ' ngày trước khi duyệt', 'warn'),
-        OT.stat('Hoa hồng khả dụng', OT.money(s.commission_approved), 'đã duyệt, chờ chi', 'ok'),
-        OT.stat('Đã thanh toán', OT.money(s.commission_paid)),
-        OT.stat('Dự kiến kỳ tới', OT.money(s.next_payout_estimate), 'chi ngày ' + s.payout_day + ' hằng tháng, tối thiểu ' + OT.money(s.min_payout), 'accent')),
+        OT.stat('Sắp được chi', OT.money(s.commission_approved), 'đã duyệt, chờ kỳ chi', 'accent'),
+        OT.stat('Đang chờ duyệt', OT.money(s.commission_pending), 'giữ ' + s.hold_days + ' ngày sau khi khách mua', 'warn'),
+        OT.stat('Đơn giới thiệu', String(s.external_orders)),
+        OT.stat('Lượt click', String(s.clicks))),
+      h('p', { class: 'muted dash-summary', text: 'Đã nhận: ' + OT.money(s.commission_paid) + ' · Kỳ tới dự kiến ' + OT.money(s.next_payout_estimate) +
+        ' (chi ngày ' + s.payout_day + ' hằng tháng, tối thiểu ' + OT.money(s.min_payout) + ')' }),
       s.adjustments_open < 0 ? h('div', { class: 'alert warn' }, 'Có khoản thu hồi ' + OT.money(s.adjustments_open) + ' do đơn được hoàn tiền, sẽ trừ vào kỳ chi tới.') : null,
       h('div', { class: 'card' }, h('h2', { text: 'Click 30 ngày qua' }), OT.bars(d.clicks_by_day, 'Số lượt click theo ngày')),
       h('div', { class: 'card' }, h('h2', { text: 'Đơn gần đây' }), ordersTable(d.recent_orders),
@@ -63,13 +63,10 @@
 
   function ordersTable(rows) {
     return OT.table([
-      { label: 'Mã đơn', get: function (r) { return r.order_code; } },
-      { label: 'Sản phẩm', get: function (r) { return r.product_name; } },
+      { label: 'Sản phẩm', get: function (r) { return r.attribution_type === 'self_purchase' ? r.product_name + ' (tự mua)' : r.product_name; } },
       { label: 'Giá trị', get: function (r) { return OT.money(r.total_amount); }, cls: 'num' },
-      { label: 'Loại', get: function (r) { return OT.badge(r.attribution_type); } },
-      { label: 'Thanh toán', get: function (r) { return OT.badge(r.payment_status); } },
-      { label: 'Giao file', get: function (r) { return OT.badge(r.order_status); } },
-      { label: 'Hoa hồng', get: function (r) { return r.commission_amount === null ? '—' : OT.money(r.commission_amount); }, cls: 'num' },
+      { label: 'Hoa hồng', get: function (r) { return r.commission_amount === null ? '—' : OT.money(r.commission_amount); }, cls: 'num strong' },
+      { label: 'Trạng thái', get: function (r) { return OT.badge(r.payment_status); } },
       { label: 'Ngày', get: function (r) { return OT.date(r.created_at); } },
     ], rows, 'Chưa có đơn nào. Hãy chia sẻ link giới thiệu của bạn!');
   }
@@ -141,15 +138,6 @@
     return h('label', { class: 'inline' }, 'Thời gian ', sel);
   }
 
-  function clicksSection() {
-    return listSection('Lượt click', 'ctv.clicks', rangeSelect, function (r) {
-      return h('div', null, h('div', { class: 'stats' }, OT.stat('Tổng lượt click', String(r.total))),
-        OT.bars(r.by_day, 'Click theo ngày'),
-        h('h2', { text: 'Theo trang đích' }),
-        OT.table([{ label: 'Trang', get: function (x) { return x.page; } }, { label: 'Click', get: function (x) { return String(x.clicks); }, cls: 'num' }], r.by_page, 'Chưa có lượt click.'));
-    });
-  }
-
   function ordersSection() {
     return listSection('Đơn hàng', 'ctv.orders', function (on) {
       var sel = h('select', { 'aria-label': 'Loại đơn' }, [['', 'Tất cả'], ['external_referral', 'Đơn giới thiệu'], ['self_purchase', 'Đơn tự mua']]
@@ -160,38 +148,42 @@
   }
 
   function commissionsSection() {
-    return listSection('Hoa hồng', 'ctv.commissions', function (on) {
-      var sel = h('select', { 'aria-label': 'Trạng thái' }, [['', 'Tất cả'], ['pending', 'Đang chờ'], ['approved', 'Được duyệt'], ['paid', 'Đã thanh toán'], ['reversed', 'Bị thu hồi']]
-        .map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
-      sel.addEventListener('change', function () { on('status', sel.value); });
-      return h('label', { class: 'inline' }, 'Trạng thái ', sel);
-    }, function (r) {
-      return OT.table([
-        { label: 'Mã đơn', get: function (x) { return x.order_code; } },
-        { label: 'Sản phẩm', get: function (x) { return x.product_code; } },
-        { label: 'Loại', get: function (x) { return OT.badge(x.attribution_type); } },
-        { label: 'Giá trị đơn', get: function (x) { return OT.money(x.order_amount); }, cls: 'num' },
-        { label: 'Tỷ lệ', get: function (x) { return OT.pct(x.commission_rate); }, cls: 'num' },
-        { label: 'Hoa hồng', get: function (x) { return OT.money(x.commission_amount); }, cls: 'num' },
-        { label: 'Điều chỉnh', get: function (x) { return x.adjustments ? OT.money(x.adjustments) : '—'; }, cls: 'num' },
-        { label: 'Thực nhận', get: function (x) { return OT.money(x.net_amount); }, cls: 'num strong' },
-        { label: 'Trạng thái', get: function (x) { return OT.badge(x.status); } },
-        { label: 'Duyệt từ', get: function (x) { return OT.date(x.available_at); } },
-      ], r.items, 'Chưa có hoa hồng.');
-    });
-  }
+    var box = h('div', null, head('Hoa hồng & chi trả', 'Hoa hồng được duyệt sau thời gian giữ, rồi chi theo kỳ hằng tháng.'));
+    var commBody = h('div', { class: 'card' }, h('h2', { text: 'Hoa hồng từng đơn' }));
+    var commTable = h('div', null, OT.loading());
+    commBody.appendChild(commTable);
+    var payBody = h('div', { class: 'card' }, h('h2', { text: 'Lịch sử chi trả' }));
+    var payTable = h('div', null, OT.loading());
+    payBody.appendChild(payTable);
+    box.appendChild(commBody);
+    box.appendChild(payBody);
 
-  function payoutsSection() {
-    return listSection('Chi trả', 'ctv.payouts', null, function (r) {
-      return OT.table([
-        { label: 'Kỳ chi', get: function (x) { return x.payout_code; } },
-        { label: 'Số tiền', get: function (x) { return OT.money(x.amount); }, cls: 'num' },
-        { label: 'Trạng thái', get: function (x) { return OT.badge(x.status); } },
-        { label: 'Mã giao dịch', get: function (x) { return x.transaction_reference || '—'; } },
-        { label: 'TK nhận', get: function (x) { return x.bank_account_last4 ? '****' + x.bank_account_last4 : '—'; } },
-        { label: 'Ngày chi', get: function (x) { return OT.date(x.paid_at); } },
-      ], r.items, 'Chưa có kỳ chi nào.');
-    });
+    function loadComm(page) {
+      OT.api('ctv.commissions', { page: page || 1 }).then(function (r) {
+        OT.clear(commTable);
+        commTable.appendChild(OT.table([
+          { label: 'Sản phẩm', get: function (x) { return x.product_code; } },
+          { label: 'Hoa hồng', get: function (x) { return OT.money(x.net_amount); }, cls: 'num strong' },
+          { label: 'Trạng thái', get: function (x) { return OT.badge(x.status); } },
+          { label: 'Được duyệt từ', get: function (x) { return OT.date(x.available_at); } },
+        ], r.items, 'Chưa có hoa hồng.'));
+        if (r.size && r.page) { var p = OT.pager(r, loadComm); if (p) commTable.appendChild(p); }
+      }, function (err) { if (!needLogin(err)) OT.clear(commTable).appendChild(OT.errorBox(err, function () { loadComm(page); })); });
+    }
+    function loadPay(page) {
+      OT.api('ctv.payouts', { page: page || 1 }).then(function (r) {
+        OT.clear(payTable);
+        payTable.appendChild(OT.table([
+          { label: 'Số tiền', get: function (x) { return OT.money(x.amount); }, cls: 'num strong' },
+          { label: 'Trạng thái', get: function (x) { return OT.badge(x.status); } },
+          { label: 'Ngày chi', get: function (x) { return OT.date(x.paid_at); } },
+        ], r.items, 'Chưa có kỳ chi nào.'));
+        if (r.size && r.page) { var p = OT.pager(r, loadPay); if (p) payTable.appendChild(p); }
+      }, function (err) { if (!needLogin(err)) OT.clear(payTable).appendChild(OT.errorBox(err, function () { loadPay(page); })); });
+    }
+    loadComm(1);
+    loadPay(1);
+    return box;
   }
 
   function account(d) {
@@ -247,8 +239,8 @@
       return;
     }
     var id = current();
-    var view = { 'tong-quan': overview, 'link': links, 'click': clicksSection, 'don-hang': ordersSection, 'hoa-hong': commissionsSection,
-      'chi-tra': payoutsSection, 'tai-khoan': account }[id];
+    var view = { 'tong-quan': overview, 'link': links, 'don-hang': ordersSection, 'hoa-hong': commissionsSection,
+      'tai-khoan': account }[id];
     root.appendChild(view(d));
     root.focus();
   }

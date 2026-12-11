@@ -166,8 +166,10 @@ const footer = `
       </ul>
     </div>
   </div>
-  ${theme ? `<div class="wrap copy muted">${esc(theme.footer)}</div>` : ''}
-  <div class="wrap copy muted">© ${YEAR} Ô Tính. Mẫu Google Sheets làm sẵn.</div>
+  <div class="wrap footer-bottom">
+    <p class="copy muted">© ${YEAR} Ô Tính. Mẫu Google Sheets làm sẵn.${theme ? ` ${esc(theme.footer)}` : ''}</p>
+    <p class="designer-credit"><span>Thiết kế bởi <a href="https://nexflow.pro.vn" target="_blank" rel="noopener">nexflow.pro.vn</a></span></p>
+  </div>
 </footer>`;
 
 const zaloFloat = brand.zalo

@@ -176,6 +176,7 @@ export function seedLegacy(env) {
     ['CB01', 'Bộ quản lý việc', 129000, 'selling', '', '', 'OT01,OT02'],
     ['OT04', 'Sổ chi tiêu cá nhân', 59000, 'selling', 'https://docs.google.com/spreadsheets/d/FAKE_OT04/copy', '', ''],
     ['CB02', 'Bộ kế hoạch & chi tiêu cá nhân', 109000, 'selling', '', '', 'OT01,OT04'],
+    ['CB03', 'Bộ thu chi quán & chi tiêu cá nhân', 115000, 'selling', '', '', 'OT03,OT04'],
   ].forEach((r) => k.appendRow(r));
 }
 

@@ -208,20 +208,29 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .zalo-float .icon { color: #fff; }
 
 /* ---------- footer ---------- */
-.site-footer { border-top: 3px solid var(--ink); background: #fff; padding: 40px 0 24px; margin-top: 40px; }
-.footer-grid { display: grid; gap: 28px; }
-.footer-grid h3 { font-size: 1.05rem; }
-.footer-grid .muted { margin-top: 10px; }
-.copy { margin-top: 28px; padding-top: 16px; border-top: 2px dashed #C9CBD6; font-size: .9rem; }
+.site-footer { border-top: 3px solid var(--ink); background: #fff; padding: 28px 0 18px; margin-top: 36px; font-size: .95rem; }
+.footer-grid { display: grid; gap: 20px 28px; }
+.footer-grid h3 { font-size: 1rem; margin: 0 0 10px; }
+.footer-grid .muted { margin: 8px 0 0; }
+.footer-grid .plain { gap: 6px; }
+.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 22px; padding-top: 14px; border-top: 2px dashed #C9CBD6; }
+.footer-bottom .copy { margin: 0; font-size: .88rem; }
+.designer-credit { margin: 0 0 0 auto; text-align: right; }
+.designer-credit span { display: inline-block; padding: 5px 14px; border-radius: 999px; background: #14261C; color: #E8F0E9; font-size: .84rem; font-weight: 700; white-space: nowrap; }
+.designer-credit a { color: #F07B3F; text-decoration: none; font-weight: 800; }
+.designer-credit a:hover { text-decoration: underline; }
 
 /* ---------- responsive ---------- */
 @media (min-width: 600px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
   .detail-cols { grid-template-columns: 1fr 1fr; }
   .detail-cols .limits { grid-column: 1 / -1; }
-  .footer-grid { grid-template-columns: 2fr 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
   .bundle { grid-template-columns: 1.4fr 1fr; align-items: center; }
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 900px) {
+  .footer-grid { grid-template-columns: 1.7fr 1.1fr 1fr 1fr; }
 }
 @media (min-width: 760px) {
   .hero-grid { grid-template-columns: 1.1fr .9fr; gap: 40px; }
@@ -336,3 +345,4 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .nav { position: relative; }
   .nav nav a.nav-cta { position: absolute; top: 15px; right: 16px; font-size: .88rem; }
 }
+

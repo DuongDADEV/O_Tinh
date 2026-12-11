@@ -165,3 +165,4 @@
   .spinner { animation-duration: 2s; }
   .toast { transition: none; }
 }
+.dash-summary { margin: 0; font-weight: 700; }

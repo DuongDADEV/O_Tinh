@@ -143,7 +143,7 @@ test('A5 API mới bị khoá khi chưa bật v2; gói tin không qua Gateway b�
 
 // =================== Khởi tạo & danh mục ===================
 
-test('S1 setupSchema tạo đủ 16 tab, chạy lại an toàn; migrateCatalog đúng 6 mã, combo đúng thành phần và thứ tự', () => {
+test('S1 setupSchema tạo đủ 16 tab, chạy lại an toàn; migrateCatalog đúng 7 mã, combo đúng thành phần và thứ tự', () => {
   const env = v2env();
   const tabs = ['users', 'affiliate_profiles', 'products', 'combos', 'combo_items', 'orders', 'affiliate_clicks', 'commissions',
     'commission_adjustments', 'payouts', 'risk_alerts', 'settings', 'audit_logs', 'user_sessions', 'payment_events', 'refunds'];
@@ -151,9 +151,9 @@ test('S1 setupSchema tạo đủ 16 tab, chạy lại an toàn; migrateCatalog �
   assert.ok(env.sheet('Đơn hàng') && env.sheet('Kho sản phẩm'), 'tab cũ vẫn còn');
   assert.equal(JSON.stringify(env.g.setupSchema().created), '[]');
   assert.deepEqual(env.rows('products').map((p) => p.product_code), ['OT01', 'OT02', 'OT03', 'OT04']);
-  assert.deepEqual(env.rows('combos').map((p) => p.product_code), ['CB01', 'CB02']);
+  assert.deepEqual(env.rows('combos').map((p) => p.product_code), ['CB01', 'CB02', 'CB03']);
   const ids = [...env.rows('products'), ...env.rows('combos')].map((p) => p.id);
-  assert.equal(new Set(ids).size, 6, 'products và combos dùng chung dãy ID');
+  assert.equal(new Set(ids).size, 7, 'products và combos dùng chung dãy ID');
   const cb02 = env.rows('combos').find((c) => c.product_code === 'CB02');
   const items = env.rows('combo_items').filter((i) => i.combo_id === cb02.id).sort((a, b) => a.position - b.position);
   const byId = Object.fromEntries(env.rows('products').map((p) => [p.id, p.product_code]));
@@ -592,7 +592,7 @@ test('E6 Đồng bộ giá từ catalog.json của website: xem trước rồi �
   const admin = adminLogin(env);
   env.state.siteCatalog = { built_at: 'x', items: [
     { code: 'OT01', price: 79000 }, { code: 'OT02', price: 79000 }, { code: 'OT03', price: 75000 },
-    { code: 'OT04', price: 59000 }, { code: 'CB01', price: 129000 }, { code: 'CB02', price: 109000 }] };
+    { code: 'OT04', price: 59000 }, { code: 'CB01', price: 129000 }, { code: 'CB02', price: 109000 }, { code: 'CB03', price: 115000 }] };
   const dry = ok(api(env, 'admin.products.syncPrices', { apply: false }, { token: admin }));
   assert.deepEqual(dry.diffs.map((d) => d.code), ['OT01']);
   assert.equal(env.rows('products')[0].price, 69000);
