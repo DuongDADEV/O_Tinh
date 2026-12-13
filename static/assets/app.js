@@ -210,13 +210,9 @@
           .then(function (r) { return r.json().catch(function () { return null; }); })
           .then(function (j) { if (!j || !j.ok) saveDirect(); }, saveDirect);
       } else saveDirect();
-      var open = function () { if (zalo) window.open('https://zalo.me/' + zalo, '_blank', 'noopener'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          if (msg) { msg.textContent = 'Đã ghi nhận nhu cầu của bạn. Bạn dán nội dung vào Zalo vừa mở để trao đổi ngay nhé.'; msg.className = 'msg ok'; }
-          open();
-        }, open);
-      } else open();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
+      if (msg) { msg.textContent = 'Đã ghi nhận nhu cầu của bạn, Ô Tính sẽ liên hệ lại sớm. Muốn trao đổi ngay, bấm "Trao đổi qua Zalo" và dán nội dung đã sao chép sẵn.'; msg.className = 'msg ok'; }
+      customForm.reset();
     });
   }
 })();

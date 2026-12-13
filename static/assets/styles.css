@@ -353,3 +353,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .custom-form { margin-top: 8px; align-content: start; }
 .custom-form .btn { justify-self: start; }
 @media (min-width: 900px) { .custom-card { grid-template-columns: 1.05fr .95fr; } }
+
+.custom-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-zalo { background: #0068FF; color: #fff; }
+.btn-zalo .icon { color: #fff; }

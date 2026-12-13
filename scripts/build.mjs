@@ -377,8 +377,11 @@ ${bundles.length ? `
           <textarea name="need" required rows="4" placeholder="Ví dụ: Tôi bán vật liệu xây dựng, cần theo dõi đơn hàng, công nợ khách và tồn kho. Hiện đang ghi sổ tay."></textarea>
         </label>
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-        <button class="btn btn-primary" type="submit">Gửi nhu cầu qua Zalo</button>
-        <p class="hint">Thông tin của bạn được lưu để Ô Tính liên hệ lại. Bấm gửi sẽ mở thêm Zalo và sao chép sẵn nội dung, bạn dán gửi để trao đổi ngay. Hoặc <a href="mailto:${esc(brand.email || '')}?subject=${encodeURIComponent('Nhu cầu thiết kế riêng - Ô Tính')}">gửi qua email</a>.</p>
+        <div class="custom-actions">
+          <button class="btn btn-primary" type="submit">Gửi nhu cầu</button>
+          ${brand.zalo ? `<a class="btn btn-zalo" href="https://zalo.me/${esc(brand.zalo)}" target="_blank" rel="noopener">${icon('chat')} Trao đổi qua Zalo</a>` : ''}
+        </div>
+        <p class="hint">Thông tin của bạn được lưu để Ô Tính liên hệ lại. Muốn trao đổi ngay, bấm "Trao đổi qua Zalo". Hoặc <a href="mailto:${esc(brand.email || '')}?subject=${encodeURIComponent('Nhu cầu thiết kế riêng - Ô Tính')}">gửi qua email</a>.</p>
         <p class="msg" id="custom-msg" role="status"></p>
       </form>
     </div>
