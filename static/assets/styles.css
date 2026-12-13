@@ -216,7 +216,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 22px; padding-top: 14px; border-top: 2px dashed #C9CBD6; }
 .footer-bottom .copy { margin: 0; font-size: .88rem; }
 .designer-credit { margin: 0 0 0 auto; text-align: right; }
-.designer-credit span { display: inline-block; padding: 5px 14px; border-radius: 999px; background: #14261C; color: #E8F0E9; font-size: .84rem; font-weight: 700; white-space: nowrap; }
+.designer-credit span { display: inline-block; color: #5A5D70; font-size: .84rem; font-weight: 700; white-space: nowrap; }
 .designer-credit a { color: #F07B3F; text-decoration: none; font-weight: 800; }
 .designer-credit a:hover { text-decoration: underline; }
 
