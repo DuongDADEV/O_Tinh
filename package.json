@@ -17,5 +17,8 @@
     "cf:dev": "npm run build && npx --yes wrangler@4.163.0 dev",
     "cf:deploy": "npx --yes wrangler@4.163.0 deploy",
     "test:e2e": "node --test --test-concurrency=1 tests/e2e-actions.test.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
   }
 }

@@ -1,6 +1,7 @@
 // Build site tĩnh từ data/products.json → dist/
 // Chạy: npm run build   (Node 18+, không cần thư viện ngoài)
-import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp, rm, readdir } from 'node:fs/promises';
+import sharp from 'sharp';
 import { affiliatePages } from './pages-affiliate.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -749,7 +750,16 @@ async function write(rel, content) {
 await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 await cp(path.join(ROOT, 'static'), DIST, { recursive: true });
-await cp(path.join(ROOT, 'images'), path.join(DIST, 'images'), { recursive: true });
+// Ảnh sản phẩm: thu về tối đa 800px (thẻ hiển thị ~400px, chi tiết ~600px) cho nhẹ trang.
+// PNG dự phòng giữ 1200px để chia sẻ mạng xã hội (og:image) vẫn nét.
+await mkdir(path.join(DIST, 'images'), { recursive: true });
+for (const name of await readdir(path.join(ROOT, 'images'))) {
+  const src = path.join(ROOT, 'images', name);
+  const dst = path.join(DIST, 'images', name);
+  if (name.endsWith('.webp')) await sharp(src).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 78 }).toFile(dst);
+  else if (name.endsWith('.png')) await sharp(src).resize({ width: 1200, withoutEnlargement: true }).png({ compressionLevel: 9, palette: true }).toFile(dst);
+  else await cp(src, dst);
+}
 
 await write('index.html', homePage());
 for (const p of sellable.concat(products.filter((p) => p.status === 'coming-soon'))) {
