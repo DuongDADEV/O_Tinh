@@ -166,7 +166,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 
 .faq { display: grid; gap: 12px; }
 .faq details { padding: 14px 18px; }
-.faq summary { cursor: pointer; font: 800 1.1rem "Baloo 2", sans-serif; list-style-position: outside; }
+.faq summary { cursor: pointer; font: 800 1.1rem "Baloo 2", sans-serif; list-style: none; position: relative; padding-left: 26px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: ""; position: absolute; left: 4px; top: 50%; border: 6px solid transparent; border-left: 8px solid var(--ink); transform: translateY(-50%); transition: transform .15s ease; }
+.faq details[open] summary::before { transform: translateY(-50%) rotate(90deg); }
 .faq details p { margin: 10px 0 0; color: #3E4156; }
 
 /* ---------- chi tiết ---------- */
