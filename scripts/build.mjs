@@ -128,6 +128,7 @@ const header = `
       <a href="/#san-pham">Mẫu</a>
       <a href="/#combo">Combo</a>
       <a href="/#cach-mua">Cách mua</a>
+      <a href="/#thiet-ke-rieng">Thiết kế riêng</a>
       <a href="/#faq">Hỏi đáp</a>
       <a class="nav-cta" href="/ctv/dang-ky/" data-aff-cta>Đăng ký Affiliate</a>
     </nav>
@@ -155,6 +156,7 @@ const footer = `
       <ul class="plain">
         <li><a href="/chinh-sach-hoan-tien/">Chính sách hoàn tiền</a></li>
         <li><a href="/chinh-sach-bao-mat/">Chính sách bảo mật</a></li>
+        <li><a href="/#thiet-ke-rieng">Thiết kế riêng theo yêu cầu</a></li>
         <li><a href="/#faq">Câu hỏi thường gặp</a></li>
       </ul>
     </div>
@@ -284,6 +286,7 @@ function homePage() {
     ['Nhận file bằng cách nào?', 'Sau khi thanh toán, link tạo bản sao được gửi tới email bạn đã nhập, thường trong 1–2 phút. Bấm link, chọn "Tạo bản sao" là dùng được.'],
     ['Không nhận được email thì làm sao?', 'Kiểm tra mục Quảng cáo hoặc Spam trước. Nếu vẫn không thấy, nhắn Zalo hoặc trả lời email để được gửi lại thủ công.'],
     ['Có hoàn tiền không?', 'Có, trong các trường hợp không nhận được file hoặc file lỗi mà Ô Tính không khắc phục được. Mua nhầm và chưa tạo bản sao thì đổi sang mẫu khác trong 7 ngày.', ' <a href="/chinh-sach-hoan-tien/">Xem chính sách hoàn tiền</a>.'],
+    ['Tôi cần mẫu riêng cho ngành của mình thì sao?', 'Được. Nhắn nhu cầu của bạn ở mục Thiết kế riêng hoặc qua Zalo, Ô Tính sẽ trao đổi và báo giá theo đúng việc bạn cần quản lý, từ mẫu Google Sheets riêng tới web quản lý.'],
     ['Mua một lần có phải trả thêm phí không?', 'Không. Bạn trả một lần, không có phí hằng tháng. File thuộc Google Drive của bạn.'],
   ];
 
@@ -347,6 +350,39 @@ ${bundles.length ? `
     <div class="stack">${combos}</div>
   </div>
 </section>` : ''}
+
+
+<section class="section" id="thiet-ke-rieng">
+  <div class="wrap">
+    <div class="card custom-card">
+      <div class="custom-text">
+        <p class="eyebrow">Thiết kế riêng theo yêu cầu</p>
+        <h2>Chưa có mẫu đúng việc của bạn?</h2>
+        <p>Nhiều khách bắt đầu từ một mẫu có sẵn, rồi đặt làm riêng cho công việc thật của mình. Như một khách mua mẫu thu chi quán cà phê, sau đó nhờ Ô Tính làm web quản lý vựa sỉ rau củ cho gia đình: báo giá tuần, nhập hàng, bán sỉ, giao hàng và công nợ, dùng ngay trên điện thoại.</p>
+        <ul class="ticks">
+          <li>Mẫu Google Sheets riêng theo ngành của bạn</li>
+          <li>Web quản lý đơn giản, mở trên điện thoại là dùng</li>
+          <li>Trao đổi trực tiếp, báo giá rõ trước khi làm</li>
+        </ul>
+        <p class="muted">Kể ngắn gọn việc bạn đang quản lý bằng tay, Ô Tính sẽ gợi ý cách làm gọn nhất.</p>
+      </div>
+      <form class="form custom-form" id="custom-form" data-zalo="${esc(brand.zalo || '')}" data-email="${esc(brand.email || '')}">
+        <label>Họ tên <span class="req">*</span>
+          <input name="name" required autocomplete="name" placeholder="Ví dụ: Anh Tuấn">
+        </label>
+        <label>Số điện thoại / Zalo <span class="req">*</span>
+          <input name="phone" required inputmode="tel" autocomplete="tel" placeholder="Số để Ô Tính liên hệ lại">
+        </label>
+        <label>Bạn cần quản lý việc gì? <span class="req">*</span>
+          <textarea name="need" required rows="4" placeholder="Ví dụ: Tôi bán vật liệu xây dựng, cần theo dõi đơn hàng, công nợ khách và tồn kho. Hiện đang ghi sổ tay."></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">Gửi nhu cầu qua Zalo</button>
+        <p class="hint">Bấm gửi sẽ mở Zalo của Ô Tính và sao chép sẵn nội dung, bạn chỉ cần dán và gửi. Hoặc <a href="mailto:${esc(brand.email || '')}?subject=${encodeURIComponent('Nhu cầu thiết kế riêng - Ô Tính')}">gửi qua email</a>.</p>
+        <p class="msg" id="custom-msg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
 
 <section class="section" id="cach-mua">
   <div class="wrap">

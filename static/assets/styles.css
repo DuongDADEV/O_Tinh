@@ -187,7 +187,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .total { font-size: 1.15rem; background: var(--sun); display: inline-block; border: 3px solid var(--ink); border-radius: 999px; padding: 6px 16px; box-shadow: var(--shadow-sm); }
 .form { display: grid; gap: 16px; margin-top: 20px; }
 .form label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-weight: 800; }
-.form input {
+.form input, .form textarea, .form select {
   flex: 1 1 100%; width: 100%; min-height: 48px; padding: 10px 14px; border: 3px solid var(--ink); border-radius: 14px;
   font: 700 1rem "Nunito", sans-serif; color: var(--ink); background: #fff;
 }
@@ -346,3 +346,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .nav nav a.nav-cta { position: absolute; top: 15px; right: 16px; font-size: .88rem; }
 }
 
+
+/* ---------- thiết kế riêng ---------- */
+.custom-card { display: grid; gap: 8px 36px; padding: 26px; background: #EEF8F1; }
+.custom-card h2 { margin: 4px 0 10px; }
+.custom-form { margin-top: 8px; align-content: start; }
+.custom-form .btn { justify-self: start; }
+@media (min-width: 900px) { .custom-card { grid-template-columns: 1.05fr .95fr; } }

@@ -180,4 +180,27 @@
         btn.disabled = false;
       });
   });
+
+  // 3) Form thiết kế riêng: soạn sẵn nội dung, sao chép rồi mở Zalo để khách dán gửi.
+  var customForm = document.getElementById('custom-form');
+  if (customForm) {
+    customForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!customForm.reportValidity()) return;
+      var fd = new FormData(customForm);
+      var text = 'Chào Ô Tính, tôi muốn trao đổi thiết kế riêng.\n' +
+        '- Họ tên: ' + String(fd.get('name') || '').trim() + '\n' +
+        '- SĐT/Zalo: ' + String(fd.get('phone') || '').trim() + '\n' +
+        '- Nhu cầu: ' + String(fd.get('need') || '').trim();
+      var msg = document.getElementById('custom-msg');
+      var zalo = customForm.getAttribute('data-zalo');
+      var open = function () { if (zalo) window.open('https://zalo.me/' + zalo, '_blank', 'noopener'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (msg) { msg.textContent = 'Đã sao chép nội dung. Bạn dán vào Zalo vừa mở và bấm gửi nhé.'; msg.className = 'msg ok'; }
+          open();
+        }, open);
+      } else open();
+    });
+  }
 })();
