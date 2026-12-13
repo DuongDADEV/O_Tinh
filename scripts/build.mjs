@@ -14,6 +14,7 @@ const config = JSON.parse(await readFile(path.join(ROOT, 'site.config.json'), 'u
 const SITE_URL = (process.env.SITE_URL || config.siteUrl).replace(/\/$/, '');
 const { brand } = data;
 const YEAR = new Date().getFullYear();
+const ASSET_V = Date.now().toString(36); // chống cache JS/CSS cũ sau mỗi lần cập nhật
 
 // ---------- tiện ích ----------
 const esc = (s = '') =>
@@ -204,8 +205,8 @@ function layout({ title, desc, path: pathname, body, image, noindex = false, jso
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800;900&display=swap">
-  <link rel="stylesheet" href="/assets/styles.css">
-  ${theme ? `<link rel="stylesheet" href="/assets/campaign-${esc(campaign.theme)}.css">` : ''}
+  <link rel="stylesheet" href="/assets/styles.css?v=${ASSET_V}">
+  ${theme ? `<link rel="stylesheet" href="/assets/campaign-${esc(campaign.theme)}.css?v=${ASSET_V}">` : ''}
   ${config.gatewayEndpoint ? `<meta name="ot-gw" content="${esc(config.gatewayEndpoint)}">` : ''}
   ${extraHead}
   ${jsonld}
@@ -218,7 +219,7 @@ function layout({ title, desc, path: pathname, body, image, noindex = false, jso
   ${footer}
   ${zaloFloat}
   ${extraScript}
-  <script src="/assets/app.js" defer></script>
+  <script src="/assets/app.js?v=${ASSET_V}" defer></script>
 </body>
 </html>
 `;
@@ -382,7 +383,7 @@ ${bundles.length ? `
           ${brand.zalo ? `<a class="btn btn-zalo" href="https://zalo.me/${esc(brand.zalo)}" target="_blank" rel="noopener">${icon('chat')} Trao đổi qua Zalo</a>` : ''}
         </div>
         <p class="hint">Thông tin của bạn được lưu để Ô Tính liên hệ lại. Muốn trao đổi ngay, bấm "Trao đổi qua Zalo". Hoặc <a href="mailto:${esc(brand.email || '')}?subject=${encodeURIComponent('Nhu cầu thiết kế riêng - Ô Tính')}">gửi qua email</a>.</p>
-        <p class="msg" id="custom-msg" role="status"></p>
+        <div class="form-success" id="custom-success" role="status" hidden><strong>Đã gửi nhu cầu thành công!</strong><span>Ô Tính sẽ phản hồi bạn trong vòng 24 giờ. Cần trao đổi ngay, bấm "Trao đổi qua Zalo" nhé.</span></div>
       </form>
     </div>
   </div>

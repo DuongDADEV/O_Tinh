@@ -360,3 +360,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .custom-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn-zalo { background: #0068FF; color: #fff; }
 .btn-zalo .icon { color: #fff; }
+
+.form-success { display: grid; gap: 4px; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 16px; background: #DFF3E4; color: #14532D; font-weight: 700; }
+.form-success[hidden] { display: none; }

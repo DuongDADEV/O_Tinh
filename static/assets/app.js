@@ -211,7 +211,8 @@
           .then(function (j) { if (!j || !j.ok) saveDirect(); }, saveDirect);
       } else saveDirect();
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function () {});
-      if (msg) { msg.textContent = 'Đã ghi nhận nhu cầu của bạn, Ô Tính sẽ liên hệ lại sớm. Muốn trao đổi ngay, bấm "Trao đổi qua Zalo" và dán nội dung đã sao chép sẵn.'; msg.className = 'msg ok'; }
+      var success = document.getElementById('custom-success');
+      if (success) { success.hidden = false; success.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
       customForm.reset();
     });
   }
