@@ -366,7 +366,7 @@ ${bundles.length ? `
         </ul>
         <p class="muted">Kể ngắn gọn việc bạn đang quản lý bằng tay, Ô Tính sẽ gợi ý cách làm gọn nhất.</p>
       </div>
-      <form class="form custom-form" id="custom-form" data-zalo="${esc(brand.zalo || '')}" data-email="${esc(brand.email || '')}">
+      <form class="form custom-form" id="custom-form" data-zalo="${esc(brand.zalo || '')}" data-email="${esc(brand.email || '')}" data-endpoint="${esc(config.orderEndpoint || '')}">
         <label>Họ tên <span class="req">*</span>
           <input name="name" required autocomplete="name" placeholder="Ví dụ: Anh Tuấn">
         </label>
@@ -376,8 +376,9 @@ ${bundles.length ? `
         <label>Bạn cần quản lý việc gì? <span class="req">*</span>
           <textarea name="need" required rows="4" placeholder="Ví dụ: Tôi bán vật liệu xây dựng, cần theo dõi đơn hàng, công nợ khách và tồn kho. Hiện đang ghi sổ tay."></textarea>
         </label>
+        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <button class="btn btn-primary" type="submit">Gửi nhu cầu qua Zalo</button>
-        <p class="hint">Bấm gửi sẽ mở Zalo của Ô Tính và sao chép sẵn nội dung, bạn chỉ cần dán và gửi. Hoặc <a href="mailto:${esc(brand.email || '')}?subject=${encodeURIComponent('Nhu cầu thiết kế riêng - Ô Tính')}">gửi qua email</a>.</p>
+        <p class="hint">Thông tin của bạn được lưu để Ô Tính liên hệ lại. Bấm gửi sẽ mở thêm Zalo và sao chép sẵn nội dung, bạn dán gửi để trao đổi ngay. Hoặc <a href="mailto:${esc(brand.email || '')}?subject=${encodeURIComponent('Nhu cầu thiết kế riêng - Ô Tính')}">gửi qua email</a>.</p>
         <p class="msg" id="custom-msg" role="status"></p>
       </form>
     </div>

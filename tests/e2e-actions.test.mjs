@@ -10,7 +10,7 @@ const SITE = 'https://otinh.example.test';
 const ENV = { GAS_URL: 'https://script.google.com/macros/s/TEST/exec', GATEWAY_SECRET: BASE_PROPS.GATEWAY_SECRET, IP_HASH_SALT: 'salt-ip', SITE_URL: SITE };
 const ACTIONS = [...readFileSync(new URL('../api/gw.js', import.meta.url), 'utf8')
   .match(/const ACTIONS = new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-const PUBLIC = ['order.create', 'aff.click', 'aff.register', 'auth.login', 'auth.logout', 'auth.requestReset', 'auth.reset'];
+const PUBLIC = ['order.create', 'lead.custom', 'aff.click', 'aff.register', 'auth.login', 'auth.logout', 'auth.requestReset', 'auth.reset'];
 
 function world() {
   const gas = createGas({ props: { ...BASE_PROPS, DATA_MODE: 'v2', ADMIN_EMAIL: 'admin@otinh.test', ADMIN_INITIAL_PASSWORD: 'Initial-Pass-123' } });
@@ -79,6 +79,9 @@ test('E1 Gọi đủ mọi action qua Gateway: admin → CTV → khách → hoa 
   for (const [code, ip] of [['OT01', '198.51.100.1'], ['CB01', '198.51.100.2']]) {
     const buyer = browser(ip);
     assert.deepEqual(await ok(buyer('aff.click', { code: p1.affiliate_code, landing_page: '/' })), { tracked: true });
+    assert.deepEqual(await ok(buyer('lead.custom', { name: 'Khách Lẻ', phone: '0900000099', need: 'Cần mẫu riêng cho tiệm' })), { ok: true });
+    assert.ok(gas.sheet('Khách thiết kế riêng').getLastRow() >= 2, 'lead được lưu vào tab riêng');
+    assert.equal(gas.sheet('Khách thiết kế riêng').rows[1][2], '0900000099', 'giữ số 0 đầu SĐT');
     await ok(buyer('order.create', { code, name: 'Khách ' + code, email: code.toLowerCase() + '@example.test' }));
   }
   gas.rows('orders').forEach(pay);

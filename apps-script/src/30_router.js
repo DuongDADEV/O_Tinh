@@ -97,6 +97,23 @@ var ROUTES = {
     if (ctx.dataMode() !== 'v2') return legacyCreateOrder(d);
     return Orders.create(ctx, d);
   }],
+  'lead.custom': ['public', function (ctx, d) {
+    if (String(d.website || '').trim()) return { ok: true };
+    var name = String(d.name || '').trim().slice(0, 100);
+    var phone = String(d.phone || '').trim().slice(0, 20);
+    var need = String(d.need || '').trim().slice(0, 1000);
+    if (!name || !phone || !need) throw AppError('Bạn điền đủ họ tên, số điện thoại và nhu cầu nhé.', 'VALIDATION', 400);
+    var ss = SpreadsheetApp.getActive();
+    var sheet = ss.getSheetByName('Khách thiết kế riêng');
+    if (!sheet) {
+      sheet = ss.insertSheet('Khách thiết kế riêng');
+      sheet.appendRow(['Thời gian', 'Họ tên', 'SĐT / Zalo', 'Nhu cầu', 'Nguồn', 'Trạng thái xử lý']);
+      sheet.setFrozenRows(1);
+    }
+    sheet.appendRow([new Date(), '', '', '', 'Trang chủ Ô Tính', 'Chưa liên hệ']);
+    sheet.getRange(sheet.getLastRow(), 2, 1, 3).setNumberFormat('@').setValues([[name, phone, need]]);
+    return { ok: true };
+  }],
   'aff.click': ['public', function (ctx, d) { return ctx.dataMode() === 'v2' ? Affiliate.click(ctx, d) : { tracked: false, reason: 'not_ready' }; }],
   'aff.register': ['public', function (ctx, d) { return Auth.register(ctx, d); }],
   'auth.salt': ['gateway', function (ctx, d) { return Auth.salt(ctx, d.email); }],

@@ -17,7 +17,7 @@ const SESSION_DAYS = 7;
 
 // Action trình duyệt được gọi. auth.salt chỉ Gateway dùng nội bộ, không nằm trong danh sách này.
 const ACTIONS = new Set([
-  'order.create', 'aff.click', 'aff.register',
+  'order.create', 'aff.click', 'aff.register', 'lead.custom',
   'auth.login', 'auth.logout', 'auth.requestReset', 'auth.reset', 'auth.me', 'auth.changePassword',
   'ctv.dashboard', 'ctv.orders', 'ctv.commissions', 'ctv.payouts', 'ctv.clicks', 'ctv.updateBank',
   'admin.dashboard', 'admin.affiliates.list', 'admin.affiliates.get', 'admin.affiliates.approve', 'admin.affiliates.reject',

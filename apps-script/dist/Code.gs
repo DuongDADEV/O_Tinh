@@ -1,5 +1,5 @@
 // ===== FILE SINH TỰ ĐỘNG bởi apps-script/build.mjs — KHÔNG SỬA TRỰC TIẾP. Sửa apps-script/src/ rồi chạy npm run gas:build =====
-// Sinh lúc 2026-12-11T04:59:39.646Z từ 19 file nguồn
+// Sinh lúc 2026-12-13T12:44:11.750Z từ 19 file nguồn
 var CATALOG_META_BUILD = {"products":[{"code":"OT01","slug":"weekly-planner","name":"Weekly Planner","kind":"single","price":69000,"original_price":99000},{"code":"OT02","slug":"viec-cua-team","name":"Việc của team","kind":"single","price":79000,"original_price":119000},{"code":"OT03","slug":"thu-chi-quan-ca-phe","name":"Thu chi & Lãi lỗ quán cà phê","kind":"single","price":75000,"original_price":109000},{"code":"OT04","slug":"so-chi-tieu-ca-nhan","name":"Sổ chi tiêu cá nhân","kind":"single","price":59000,"original_price":99000}],"bundles":[{"code":"CB01","slug":"bo-quan-ly-viec","name":"Bộ quản lý việc","kind":"combo","price":129000,"original_price":218000,"items":["OT01","OT02"]},{"code":"CB02","slug":"bo-ke-hoach-chi-tieu-ca-nhan","name":"Bộ kế hoạch & chi tiêu cá nhân","kind":"combo","price":109000,"original_price":128000,"items":["OT01","OT04"]},{"code":"CB03","slug":"bo-thu-chi-quan-va-chi-tieu-ca-nhan","name":"Bộ thu chi quán & chi tiêu cá nhân","kind":"combo","price":115000,"original_price":134000,"items":["OT03","OT04"]}]};
 
 // ===== 00_config.js =====
@@ -2218,6 +2218,23 @@ var ROUTES = {
   'order.create': ['public', function (ctx, d) {
     if (ctx.dataMode() !== 'v2') return legacyCreateOrder(d);
     return Orders.create(ctx, d);
+  }],
+  'lead.custom': ['public', function (ctx, d) {
+    if (String(d.website || '').trim()) return { ok: true };
+    var name = String(d.name || '').trim().slice(0, 100);
+    var phone = String(d.phone || '').trim().slice(0, 20);
+    var need = String(d.need || '').trim().slice(0, 1000);
+    if (!name || !phone || !need) throw AppError('Bạn điền đủ họ tên, số điện thoại và nhu cầu nhé.', 'VALIDATION', 400);
+    var ss = SpreadsheetApp.getActive();
+    var sheet = ss.getSheetByName('Khách thiết kế riêng');
+    if (!sheet) {
+      sheet = ss.insertSheet('Khách thiết kế riêng');
+      sheet.appendRow(['Thời gian', 'Họ tên', 'SĐT / Zalo', 'Nhu cầu', 'Nguồn', 'Trạng thái xử lý']);
+      sheet.setFrozenRows(1);
+    }
+    sheet.appendRow([new Date(), '', '', '', 'Trang chủ Ô Tính', 'Chưa liên hệ']);
+    sheet.getRange(sheet.getLastRow(), 2, 1, 3).setNumberFormat('@').setValues([[name, phone, need]]);
+    return { ok: true };
   }],
   'aff.click': ['public', function (ctx, d) { return ctx.dataMode() === 'v2' ? Affiliate.click(ctx, d) : { tracked: false, reason: 'not_ready' }; }],
   'aff.register': ['public', function (ctx, d) { return Auth.register(ctx, d); }],

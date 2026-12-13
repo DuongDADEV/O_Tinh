@@ -194,10 +194,26 @@
         '- Nhu cầu: ' + String(fd.get('need') || '').trim();
       var msg = document.getElementById('custom-msg');
       var zalo = customForm.getAttribute('data-zalo');
+      // Lưu nhu cầu vào Google Sheet của shop (qua Gateway nếu đã bật, không thì gửi thẳng Apps Script).
+      var lead = { name: String(fd.get('name') || '').trim(), phone: String(fd.get('phone') || '').trim(),
+        need: String(fd.get('need') || '').trim(), website: String(fd.get('website') || '') };
+      var endpoint = customForm.getAttribute('data-endpoint');
+      var gwMeta = document.querySelector('meta[name="ot-gw"]');
+      var saveDirect = function () {
+        if (!endpoint) return;
+        fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: 'customLead' }, lead)) }).catch(function () {});
+      };
+      if (gwMeta && gwMeta.content) {
+        fetch(gwMeta.content, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'lead.custom', data: lead }) })
+          .then(function (r) { return r.json().catch(function () { return null; }); })
+          .then(function (j) { if (!j || !j.ok) saveDirect(); }, saveDirect);
+      } else saveDirect();
       var open = function () { if (zalo) window.open('https://zalo.me/' + zalo, '_blank', 'noopener'); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
-          if (msg) { msg.textContent = 'Đã sao chép nội dung. Bạn dán vào Zalo vừa mở và bấm gửi nhé.'; msg.className = 'msg ok'; }
+          if (msg) { msg.textContent = 'Đã ghi nhận nhu cầu của bạn. Bạn dán nội dung vào Zalo vừa mở để trao đổi ngay nhé.'; msg.className = 'msg ok'; }
           open();
         }, open);
       } else open();

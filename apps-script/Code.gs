@@ -16,6 +16,7 @@
 
 const SHEET_ORDERS = 'Đơn hàng';
 const SHEET_STORE = 'Kho sản phẩm';
+const SHEET_LEADS = 'Khách thiết kế riêng';
 // Cột sheet "Đơn hàng" (bắt đầu từ 1)
 const COL = { TIME: 1, CODE: 2, SKU: 3, NAME: 4, AMOUNT: 5, CUSTOMER: 6, EMAIL: 7, PHONE: 8, STATUS: 9, SENT: 10, NOTE: 11, PROMO: 12 };
 const ORDER_COLS = 11;
@@ -40,11 +41,39 @@ function doPost(e) {
   try {
     if (body && body.payload && body.sig) return json(handleSendMail(body)); // backend mới nhờ gửi mail
     if (body && body.data && body.signature) return json(handleWebhook(body));
+    if (body && body.action === 'customLead') return json(handleCustomLead(body));
     return json(handleCreateOrder(body || {}));
   } catch (err) {
     console.error(err && err.stack || err);
     return json({ error: err.userMessage || 'Hệ thống đang bận, vui lòng thử lại.' });
   }
+}
+
+// ---------- khách quan tâm thiết kế riêng (form trên trang chủ) ----------
+function handleCustomLead(b) {
+  if (String(b.website || '').trim()) return { ok: true }; // bẫy bot: trường ẩn có dữ liệu thì bỏ qua lặng lẽ
+  const name = String(b.name || '').trim().slice(0, 100);
+  const phone = String(b.phone || '').trim().slice(0, 20);
+  const needText = String(b.need || '').trim().slice(0, 1000);
+  if (!name || !phone || !needText) throw userError('Bạn điền đủ họ tên, số điện thoại và nhu cầu nhé.');
+  const ss = SpreadsheetApp.getActive();
+  let sheet = ss.getSheetByName(SHEET_LEADS);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_LEADS);
+    sheet.appendRow(['Thời gian', 'Họ tên', 'SĐT / Zalo', 'Nhu cầu', 'Nguồn', 'Trạng thái xử lý']);
+    sheet.setFrozenRows(1);
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    sheet.appendRow([new Date(), '', '', '', 'Trang chủ Ô Tính', 'Chưa liên hệ']);
+    const row = sheet.getLastRow();
+    // Văn bản thuần: giữ số 0 đầu SĐT, chặn công thức
+    sheet.getRange(row, 2, 1, 3).setNumberFormat('@').setValues([[name, phone, needText]]);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
 }
 
 // ---------- tạo đơn ----------
